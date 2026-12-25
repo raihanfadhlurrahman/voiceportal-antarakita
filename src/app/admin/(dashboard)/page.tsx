@@ -1,16 +1,39 @@
 import { AdminSubmissionsClient } from "@/components/admin/AdminSubmissionsClient";
+import { getProductionProgressStats } from "@/db/queries/dialogues";
 import { getAdminSubmissions } from "@/db/queries/submissions";
-import type { AdminSubmissionItem } from "@/types";
+import type { AdminSubmissionItem, DialogueProgressStat } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
   let items: AdminSubmissionItem[] = [];
+  let productionStats: {
+    totalDialogues: number;
+    selectedDialoguesCount: number;
+    byCharacter: DialogueProgressStat[];
+    byScene: DialogueProgressStat[];
+  } = {
+    totalDialogues: 0,
+    selectedDialoguesCount: 0,
+    byCharacter: [],
+    byScene: [],
+  };
+
   if (process.env.DATABASE_URL) {
     try {
-      items = await getAdminSubmissions();
+      const [loadedItems, loadedStats] = await Promise.all([
+        getAdminSubmissions(),
+        getProductionProgressStats(),
+      ]);
+      items = loadedItems;
+      productionStats = {
+        totalDialogues: loadedStats.totalDialogues,
+        selectedDialoguesCount: loadedStats.selectedDialoguesCount,
+        byCharacter: loadedStats.byCharacter,
+        byScene: loadedStats.byScene,
+      };
     } catch (error) {
-      console.error("Gagal memuat submissions admin:", error);
+      console.error("Gagal memuat dashboard kurasi admin:", error);
     }
   }
 
@@ -21,11 +44,15 @@ export default async function AdminDashboardPage() {
           Dashboard Kurasi Audio
         </h1>
         <p className="text-sm text-[#9cb0a6]">
-          Putar rekaman, tandai terpilih, unduh file terstruktur, atau hapus
-          rekaman.
+          Pantau kelengkapan suara tiap karakter &amp; scene, kurasi rekaman
+          (Pilih / Tolak / Hapus), salin Credits game, dan unduh paket ZIP siap
+          Unity.
         </p>
       </div>
-      <AdminSubmissionsClient initialItems={items} />
+      <AdminSubmissionsClient
+        initialItems={items}
+        productionStats={productionStats}
+      />
     </div>
   );
 }

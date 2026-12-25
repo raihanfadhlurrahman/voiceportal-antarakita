@@ -22,6 +22,9 @@ export async function GET(request: NextRequest) {
         age: t.age ?? "",
         domicile: t.domicile ?? "",
         voiceNotes: t.voiceNotes ?? "",
+        allowedCharacters: t.allowedCharacters
+          ? t.allowedCharacters.join(", ")
+          : "Semua Karakter",
         isVerified: t.isVerified ? "Terverifikasi (Lolos)" : "Menunggu Review",
         submissionCount: t.submissionCount,
         consentAgreed: t.consentAgreed ? "Ya" : "Tidak",
@@ -36,6 +39,7 @@ export async function GET(request: NextRequest) {
         { key: "age", header: "Usia" },
         { key: "domicile", header: "Domisili" },
         { key: "voiceNotes", header: "Perangkat Rekaman" },
+        { key: "allowedCharacters", header: "Karakter Diizinkan" },
         { key: "isVerified", header: "Status Verifikasi" },
         { key: "submissionCount", header: "Jumlah Rekaman" },
         { key: "consentAgreed", header: "Persetujuan Skripsi" },

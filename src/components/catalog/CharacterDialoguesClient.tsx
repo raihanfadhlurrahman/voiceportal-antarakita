@@ -2,14 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
   Clapperboard,
+  ListChecks,
   Lock,
   Mic,
+  Search,
   ShieldCheck,
   Sparkles,
   VolumeX,
@@ -25,7 +27,14 @@ import {
   SCENE_OVERVIEWS,
   type CharacterProfile,
 } from "@/data/game-overview";
-import type { PublicDialogueWithSubmissions } from "@/types";
+import type {
+  CharacterName,
+  PublicDialogueWithSubmissions,
+  SubmissionStatus,
+  TalentCharacterProgressSummary,
+  TalentDialogueProgressEntry,
+  TalentProgressResponse,
+} from "@/types";
 
 interface CharacterDialoguesClientProps {
   profile: CharacterProfile;
@@ -46,8 +55,11 @@ export function CharacterDialoguesClient({
   const [selectedScene, setSelectedScene] =
     useState<string>(initialSceneFilter);
   const [searchQuery, setSearchQuery] = useState("");
+  const [completionFilter, setCompletionFilter] = useState<
+    "all" | "missing" | "done"
+  >("all");
 
-  // State verifikasi talent (Nomor HP & Gmail)
+  // State pelacak status & progress pribadi talent (Nomor HP & Gmail)
   const [checkPhone, setCheckPhone] = useState("");
   const [checkEmail, setCheckEmail] = useState("");
   const [checkingVerify, setCheckingVerify] = useState(false);
@@ -56,8 +68,18 @@ export function CharacterDialoguesClient({
     found: boolean;
     verified: boolean;
     displayName?: string;
+    allowedCharacters: CharacterName[] | null;
+    submissionsByDialogue: Record<number, TalentDialogueProgressEntry>;
+    characterSummary: TalentCharacterProgressSummary[];
     error?: string;
-  }>({ checked: false, found: false, verified: false });
+  }>({
+    checked: false,
+    found: false,
+    verified: false,
+    allowedCharacters: null,
+    submissionsByDialogue: {},
+    characterSummary: [],
+  });
 
   async function runVerificationCheck(phone: string, email: string) {
     if (!phone.trim() || !email.trim()) return;
@@ -68,10 +90,7 @@ export function CharacterDialoguesClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phoneNumber: phone, email }),
       });
-      const data = (await res.json()) as {
-        found?: boolean;
-        verified?: boolean;
-        displayName?: string;
+      const data = (await res.json()) as Partial<TalentProgressResponse> & {
         error?: string;
       };
       if (!res.ok) {
@@ -79,6 +98,9 @@ export function CharacterDialoguesClient({
           checked: true,
           found: false,
           verified: false,
+          allowedCharacters: null,
+          submissionsByDialogue: {},
+          characterSummary: [],
           error: data.error,
         });
         return;
@@ -88,13 +110,19 @@ export function CharacterDialoguesClient({
         found: Boolean(data.found),
         verified: Boolean(data.verified),
         displayName: data.displayName,
+        allowedCharacters: data.allowedCharacters ?? null,
+        submissionsByDialogue: data.submissionsByDialogue ?? {},
+        characterSummary: data.characterSummary ?? [],
       });
     } catch {
       setVerifyState({
         checked: true,
         found: false,
         verified: false,
-        error: "Gagal mengecek status verifikasi.",
+        allowedCharacters: null,
+        submissionsByDialogue: {},
+        characterSummary: [],
+        error: "Gagal mengecek status & progress.",
       });
     } finally {
       setCheckingVerify(false);
@@ -129,6 +157,91 @@ export function CharacterDialoguesClient({
     [dialogues]
   );
 
+  const isAllowedForThisCharacter = useMemo(() => {
+    if (!verifyState.verified) return false;
+    if (!verifyState.allowedCharacters || verifyState.allowedCharacters.length === 0) {
+      return true;
+    }
+    return verifyState.allowedCharacters.includes(profile.name);
+  }, [verifyState.verified, verifyState.allowedCharacters, profile.name]);
+
+  const restrictedRoleMessage = useMemo(() => {
+    if (
+      !verifyState.verified ||
+      !verifyState.allowedCharacters ||
+      verifyState.allowedCharacters.length === 0 ||
+      verifyState.allowedCharacters.includes(profile.name)
+    ) {
+      return undefined;
+    }
+    return `Akun kamu terverifikasi khusus untuk: ${verifyState.allowedCharacters.join(", ")}`;
+  }, [verifyState.verified, verifyState.allowedCharacters, profile.name]);
+
+  const getPersonalDialogueStatus = useCallback(
+    (dialogueId: number): SubmissionStatus | "missing" | null => {
+      if (!verifyState.found) return null;
+      const entry = verifyState.submissionsByDialogue[dialogueId];
+      return entry ? entry.status : "missing";
+    },
+    [verifyState.found, verifyState.submissionsByDialogue]
+  );
+
+  const isDialogueCompletedByTalent = useCallback(
+    (dialogueId: number): boolean => {
+      const status = getPersonalDialogueStatus(dialogueId);
+      return status === "audition" || status === "selected";
+    },
+    [getPersonalDialogueStatus]
+  );
+
+  const auditionProgress = useMemo(() => {
+    const total = auditionSamples.length;
+    const filled = auditionSamples.filter((item) =>
+      isDialogueCompletedByTalent(item.id)
+    ).length;
+    return { total, filled };
+  }, [auditionSamples, isDialogueCompletedByTalent]);
+
+  const fullProgress = useMemo(() => {
+    const totalAll = dialogues.length;
+    const filledAll = dialogues.filter((item) =>
+      isDialogueCompletedByTalent(item.id)
+    ).length;
+    const rejectedAll = dialogues.filter(
+      (item) => getPersonalDialogueStatus(item.id) === "rejected"
+    ).length;
+
+    const totalStage2 = fullDialogues.length;
+    const filledStage2 = fullDialogues.filter((item) =>
+      isDialogueCompletedByTalent(item.id)
+    ).length;
+    const missingStage2 = totalStage2 - filledStage2;
+
+    return {
+      totalAll,
+      filledAll,
+      remainingAll: Math.max(0, totalAll - filledAll),
+      rejectedAll,
+      totalStage2,
+      filledStage2,
+      missingStage2,
+    };
+  }, [
+    dialogues,
+    fullDialogues,
+    getPersonalDialogueStatus,
+    isDialogueCompletedByTalent,
+  ]);
+
+  const touchedCharacterSummaries = useMemo(() => {
+    return verifyState.characterSummary.filter(
+      (item) =>
+        item.submittedLines > 0 ||
+        item.rejectedLines > 0 ||
+        verifyState.allowedCharacters?.includes(item.characterName)
+    );
+  }, [verifyState.characterSummary, verifyState.allowedCharacters]);
+
   const availableScenes = useMemo(() => {
     const counts = new Map<number, number>();
     for (const item of fullDialogues) {
@@ -159,6 +272,12 @@ export function CharacterDialoguesClient({
         return false;
       }
 
+      if (verifyState.found && completionFilter !== "all") {
+        const done = isDialogueCompletedByTalent(item.id);
+        if (completionFilter === "done" && !done) return false;
+        if (completionFilter === "missing" && done) return false;
+      }
+
       if (query) {
         const haystack = [
           item.dialogueText,
@@ -173,7 +292,14 @@ export function CharacterDialoguesClient({
 
       return true;
     });
-  }, [fullDialogues, searchQuery, selectedScene]);
+  }, [
+    fullDialogues,
+    searchQuery,
+    selectedScene,
+    verifyState.found,
+    isDialogueCompletedByTalent,
+    completionFilter,
+  ]);
 
   const activeSceneOverview = useMemo(() => {
     if (selectedScene === "all") return null;
@@ -197,8 +323,31 @@ export function CharacterDialoguesClient({
           setDialogues(data.dialogues);
         }
       }
-      if (checkPhone && checkEmail) {
-        await runVerificationCheck(checkPhone, checkEmail);
+
+      let phoneToUse = checkPhone;
+      let emailToUse = checkEmail;
+      if (!phoneToUse || !emailToUse) {
+        try {
+          const raw = localStorage.getItem(TALENT_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw) as {
+              phoneNumber?: string;
+              email?: string;
+            };
+            if (parsed.phoneNumber && parsed.email) {
+              phoneToUse = parsed.phoneNumber;
+              emailToUse = parsed.email;
+              setCheckPhone(phoneToUse);
+              setCheckEmail(emailToUse);
+            }
+          }
+        } catch {
+          // Abaikan
+        }
+      }
+
+      if (phoneToUse && emailToUse) {
+        await runVerificationCheck(phoneToUse, emailToUse);
       }
     } finally {
       router.refresh();
@@ -223,6 +372,14 @@ export function CharacterDialoguesClient({
     }
     void runVerificationCheck(checkPhone, checkEmail);
   }
+
+  const progressPercent = verifyState.verified
+    ? fullProgress.totalAll > 0
+      ? Math.round((fullProgress.filledAll / fullProgress.totalAll) * 100)
+      : 0
+    : auditionProgress.total > 0
+      ? Math.round((auditionProgress.filled / auditionProgress.total) * 100)
+      : 0;
 
   return (
     <div className="space-y-6">
@@ -353,6 +510,175 @@ export function CharacterDialoguesClient({
       </section>
 
       {/* ================================================================= */}
+      {/* PANEL STATUS VERIFIKASI & PELACAK PROGRESS PRIBADI TALENT         */}
+      {/* ================================================================= */}
+      <section className="game-card-frame bg-notebook-grid rounded-2xl border border-[#2a3e37] bg-[#131d1a]/95 p-4 sm:p-5">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#d98c3d]" />
+              <h3 className="text-sm font-bold text-[#faf6ed]">
+                Cek Status Lolos &amp; Progress Saya
+              </h3>
+            </div>
+            {verifyState.checked && !verifyState.error && (
+              <Badge
+                variant={
+                  verifyState.verified
+                    ? "success"
+                    : verifyState.found
+                      ? "warning"
+                      : "secondary"
+                }
+              >
+                {verifyState.verified
+                  ? `Terverifikasi • ${verifyState.displayName}`
+                  : verifyState.found
+                    ? `Menunggu Verifikasi (${verifyState.displayName})`
+                    : "Data audisi belum ditemukan"}
+              </Badge>
+            )}
+          </div>
+
+          <form
+            onSubmit={handleCheckForm}
+            className="grid gap-2.5 sm:grid-cols-12"
+          >
+            <div className="sm:col-span-4">
+              <Input
+                type="tel"
+                required
+                placeholder="Nomor HP (08xxxxxxxxxx)"
+                value={checkPhone}
+                onChange={(e) => setCheckPhone(e.target.value)}
+              />
+            </div>
+            <div className="sm:col-span-5">
+              <Input
+                type="email"
+                required
+                placeholder="Alamat Gmail (nama@gmail.com)"
+                value={checkEmail}
+                onChange={(e) => setCheckEmail(e.target.value)}
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <Button
+                type="submit"
+                variant="outline"
+                className="w-full"
+                disabled={checkingVerify}
+              >
+                <Search className="h-3.5 w-3.5" />
+                {checkingVerify ? "Mengecek..." : "Lacak Progress"}
+              </Button>
+            </div>
+          </form>
+
+          {verifyState.error && (
+            <p className="text-xs text-red-300">{verifyState.error}</p>
+          )}
+
+          {verifyState.found && (
+            <div className="space-y-3 rounded-xl border border-[#2a3e37] bg-[#0b1210]/90 p-3.5">
+              {verifyState.verified ? (
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 text-xs">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <div>
+                      <p className="font-bold text-emerald-300">
+                        {isAllowedForThisCharacter
+                          ? `Progress Anda di Karakter ${profile.name}: ${fullProgress.filledAll} / ${fullProgress.totalAll} Dialog Terisi`
+                          : `Akun Terverifikasi (Khusus Karakter: ${verifyState.allowedCharacters?.join(", ")})`}
+                      </p>
+                      <p className="text-[#b8c4be]">
+                        {isAllowedForThisCharacter
+                          ? fullProgress.remainingAll === 0
+                            ? "Mantap! Seluruh dialog karakter ini sudah kamu isi."
+                            : `Kurang ${fullProgress.remainingAll} dialog lagi. Gunakan filter "Belum Saya Isi" di bawah agar tidak perlu scroll.`
+                          : "Akun kamu dialokasikan untuk karakter lain. Silakan buka halaman karakter yang tercantum untuk mengisi dialog penuh."}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-mono text-xs font-bold text-[#f3c485]">
+                    {progressPercent}%
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 text-xs">
+                    <ListChecks className="mt-0.5 h-4 w-4 shrink-0 text-[#f3c485]" />
+                    <div>
+                      <p className="font-bold text-[#faf6ed]">
+                        Progress Audisi {profile.name}: {auditionProgress.filled} /{" "}
+                        {auditionProgress.total} Contoh Selesai
+                      </p>
+                      <p className="text-[#b8c4be]">
+                        {auditionProgress.filled >= auditionProgress.total
+                          ? "Kedua contoh audisi sudah terkirim! Sedang menunggu verifikasi Admin sebelum dialog penuh terbuka."
+                          : `Masih kurang ${
+                              auditionProgress.total - auditionProgress.filled
+                            } contoh dialog audisi lagi pada Tahap 1 di bawah.`}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-mono text-xs font-bold text-[#f3c485]">
+                    {progressPercent}%
+                  </span>
+                </div>
+              )}
+
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#1a2823]">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    verifyState.verified
+                      ? "bg-gradient-to-r from-emerald-500 to-teal-300"
+                      : "bg-gradient-to-r from-[#d98c3d] to-[#f3c485]"
+                  }`}
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+
+              {fullProgress.rejectedAll > 0 && (
+                <p className="text-[11px] text-amber-300">
+                  Catatan: {fullProgress.rejectedAll} dialog berstatus{" "}
+                  <strong>Perlu Upload Ulang</strong> (masuk hitungan Belum
+                  Saya Isi).
+                </p>
+              )}
+
+              {touchedCharacterSummaries.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                  <span className="text-[#8ea399]">Ringkasan Anda:</span>
+                  {touchedCharacterSummaries.map((item) => {
+                    const targetProfile = CHARACTER_PROFILES.find(
+                      (c) => c.name === item.characterName
+                    );
+                    if (!targetProfile) return null;
+                    const isHere = item.characterName === profile.name;
+                    return (
+                      <Link
+                        key={item.characterName}
+                        href={`/karakter/${targetProfile.slug}`}
+                        className={`rounded-full border px-2.5 py-0.5 font-medium transition ${
+                          isHere
+                            ? "border-[#d98c3d] bg-[#d98c3d]/20 text-[#f3c485]"
+                            : "border-[#2a3e37] bg-[#141e1b] text-[#c7d3cd] hover:border-[#d98c3d]/60"
+                        }`}
+                      >
+                        {item.characterName}: {item.submittedLines}/
+                        {item.totalLines}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ================================================================= */}
       {/* HIGHLIGHT TAHAP 1: 2 DIALOG CONTOH AUDISI WAJIB                   */}
       {/* ================================================================= */}
       <section className="game-card-frame bg-notebook-grid animate-fade-up space-y-4 rounded-2xl border-2 border-[#d98c3d]/70 bg-[#141f1c]/95 p-5 shadow-[0_0_32px_-12px_rgba(217,140,61,0.4)]">
@@ -381,89 +707,11 @@ export function CharacterDialoguesClient({
               key={dialogue.id}
               dialogue={dialogue}
               previewOnly={isPreviewMode}
+              personalStatus={getPersonalDialogueStatus(dialogue.id)}
               onSubmissionSuccess={refreshCharacterDialogues}
             />
           ))}
         </div>
-      </section>
-
-      {/* ================================================================= */}
-      {/* CEK STATUS VERIFIKASI ADMIN (NOMOR HP & GMAIL)                    */}
-      {/* ================================================================= */}
-      <section className="game-card-frame bg-notebook-grid rounded-2xl border border-[#2a3e37] bg-[#131d1a]/95 p-4 sm:p-5">
-        {verifyState.verified ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
-              <div>
-                <p className="font-bold text-emerald-300">
-                  Akun Terverifikasi (Lolos Audisi) — Hai{" "}
-                  {verifyState.displayName}!
-                </p>
-                <p className="text-emerald-200/90">
-                  Nomor HP &amp; Gmail kamu sudah lolos. Kamu boleh lanjut
-                  mengisi dialog penuh karakter ini maupun karakter lainnya.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#d98c3d]" />
-                <h3 className="text-sm font-bold text-[#faf6ed]">
-                  Sudah Kirim Audisi? Cek Status Verifikasi (Lolos)
-                </h3>
-              </div>
-              {verifyState.checked && !verifyState.error && (
-                <Badge variant={verifyState.found ? "warning" : "secondary"}>
-                  {verifyState.found
-                    ? `Menunggu verifikasi Admin (${verifyState.displayName})`
-                    : "Data audisi belum ditemukan"}
-                </Badge>
-              )}
-            </div>
-
-            <form
-              onSubmit={handleCheckForm}
-              className="grid gap-2.5 sm:grid-cols-12"
-            >
-              <div className="sm:col-span-4">
-                <Input
-                  type="tel"
-                  required
-                  placeholder="Nomor HP (08xxxxxxxxxx)"
-                  value={checkPhone}
-                  onChange={(e) => setCheckPhone(e.target.value)}
-                />
-              </div>
-              <div className="sm:col-span-5">
-                <Input
-                  type="email"
-                  required
-                  placeholder="Alamat Gmail (nama@gmail.com)"
-                  value={checkEmail}
-                  onChange={(e) => setCheckEmail(e.target.value)}
-                />
-              </div>
-              <div className="sm:col-span-3">
-                <Button
-                  type="submit"
-                  variant="outline"
-                  className="w-full"
-                  disabled={checkingVerify}
-                >
-                  {checkingVerify ? "Mengecek..." : "Cek Status Lolos"}
-                </Button>
-              </div>
-            </form>
-
-            {verifyState.error && (
-              <p className="text-xs text-red-300">{verifyState.error}</p>
-            )}
-          </div>
-        )}
       </section>
 
       {/* ================================================================= */}
@@ -474,19 +722,56 @@ export function CharacterDialoguesClient({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#253630] pb-3">
             <div>
               <h2 className="flex items-center gap-2 text-base font-bold text-[#faf6ed]">
-                {!verifyState.verified && (
+                {!isAllowedForThisCharacter && (
                   <Lock className="h-4 w-4 text-[#d98c3d]" />
                 )}
                 Tahap 2 • Dialog Penuh {profile.name} ({fullDialogues.length}{" "}
                 Baris)
               </h2>
               <p className="mt-0.5 text-xs text-[#9cb0a6]">
-                {verifyState.verified
+                {isAllowedForThisCharacter
                   ? "Terbuka penuh! Silakan pilih scene dan rekam dialog lengkap karakter ini."
-                  : "Dialog lanjutan di bawah ini dapat dibaca, dan tombol upload akan terbuka otomatis setelah Nomor HP & Gmail kamu diverifikasi (lolos audisi) oleh Admin."}
+                  : restrictedRoleMessage
+                    ? `${restrictedRoleMessage}.`
+                    : "Dialog lanjutan di bawah ini dapat dibaca, dan tombol upload akan terbuka otomatis setelah Nomor HP & Gmail kamu diverifikasi (lolos audisi) oleh Admin."}
               </p>
             </div>
           </div>
+
+          {verifyState.found && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-[#9cb0a6]">
+                Filter Progress Saya:
+              </span>
+              {[
+                {
+                  key: "all" as const,
+                  label: `Semua (${fullProgress.totalStage2})`,
+                },
+                {
+                  key: "missing" as const,
+                  label: `Belum Saya Isi (${fullProgress.missingStage2})`,
+                },
+                {
+                  key: "done" as const,
+                  label: `Sudah Saya Isi (${fullProgress.filledStage2})`,
+                },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setCompletionFilter(tab.key)}
+                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    completionFilter === tab.key
+                      ? "bg-[#d98c3d] text-[#0a100e]"
+                      : "border border-[#2c4039] bg-[#0b1210] text-[#c7d3cd] hover:border-[#d98c3d]/60"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -559,8 +844,9 @@ export function CharacterDialoguesClient({
 
           {filteredFullDialogues.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#2c4039] bg-[#0b1210]/80 p-6 text-center text-sm text-[#9cb0a6]">
-              Tidak ada dialog lanjutan {profile.name} yang cocok dengan filter
-              ini.
+              {completionFilter === "missing" && verifyState.found
+                ? `Selamat! Semua dialog lanjutan ${profile.name} pada filter scene ini sudah kamu isi.`
+                : `Tidak ada dialog lanjutan ${profile.name} yang cocok dengan filter ini.`}
             </div>
           ) : (
             <div className="animate-dialogue-reveal space-y-4">
@@ -569,7 +855,9 @@ export function CharacterDialoguesClient({
                   key={dialogue.id}
                   dialogue={dialogue}
                   previewOnly={isPreviewMode}
-                  isLocked={!verifyState.verified}
+                  isLocked={!isAllowedForThisCharacter}
+                  lockReason={restrictedRoleMessage}
+                  personalStatus={getPersonalDialogueStatus(dialogue.id)}
                   onSubmissionSuccess={refreshCharacterDialogues}
                 />
               ))}

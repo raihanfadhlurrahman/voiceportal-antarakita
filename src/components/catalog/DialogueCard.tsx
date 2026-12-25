@@ -1,18 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, Mic, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Lock,
+  Mic,
+  Sparkles,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InlineAudioPlayer } from "@/components/catalog/InlineAudioPlayer";
 import { SubmissionModal } from "@/components/submission/SubmissionModal";
 import { getCharacterAccentColor } from "@/data/game-overview";
-import type { PublicDialogueWithSubmissions } from "@/types";
+import type { PublicDialogueWithSubmissions, SubmissionStatus } from "@/types";
 
 interface DialogueCardProps {
   dialogue: PublicDialogueWithSubmissions;
   previewOnly?: boolean;
   isLocked?: boolean;
+  lockReason?: string;
+  personalStatus?: SubmissionStatus | "missing" | null;
   onSubmissionSuccess?: () => void;
 }
 
@@ -20,6 +28,8 @@ export function DialogueCard({
   dialogue,
   previewOnly = false,
   isLocked = false,
+  lockReason,
+  personalStatus = null,
   onSubmissionSuccess,
 }: DialogueCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
@@ -32,7 +42,11 @@ export function DialogueCard({
       className={`game-card-frame bg-notebook-grid group relative mt-4 rounded-2xl border-2 bg-[#131d1a]/95 p-4 pt-5 text-[#f3eedd] transition-all duration-300 ${
         dialogue.isAuditionSample
           ? "border-[#d98c3d]/70 shadow-[0_0_24px_-10px_rgba(217,140,61,0.45)]"
-          : "border-[#2c4038] hover:border-[#d98c3d]/65"
+          : personalStatus === "audition" || personalStatus === "selected"
+            ? "border-emerald-500/45"
+            : personalStatus === "rejected"
+              ? "border-amber-500/60"
+              : "border-[#2c4038] hover:border-[#d98c3d]/65"
       }`}
     >
       {/* Sudut dekoratif tipis ala kartu buku catatan game */}
@@ -58,6 +72,27 @@ export function DialogueCard({
             </span>
           )}
           <Badge>Scene {dialogue.sceneNumber}</Badge>
+          {personalStatus === "selected" && (
+            <Badge variant="success">
+              <CheckCircle2 className="mr-1 h-3 w-3" />
+              Terpilih (Milikmu)
+            </Badge>
+          )}
+          {personalStatus === "audition" && (
+            <Badge variant="success">
+              <CheckCircle2 className="mr-1 h-3 w-3" />
+              Sudah Anda Isi
+            </Badge>
+          )}
+          {personalStatus === "rejected" && (
+            <Badge variant="warning">
+              <AlertTriangle className="mr-1 h-3 w-3" />
+              Perlu Upload Ulang
+            </Badge>
+          )}
+          {personalStatus === "missing" && (
+            <Badge variant="secondary">Belum Anda Isi</Badge>
+          )}
           <span className="text-xs text-[#9cb0a6]">
             {dialogue.sceneTitle} • {dialogue.sectionLabel} (#{dialogue.lineOrder})
           </span>
@@ -71,7 +106,8 @@ export function DialogueCard({
             previewOnly
               ? "Hubungkan Neon & jalankan npm run db:seed untuk mengaktifkan upload"
               : isLocked
-                ? "Terbuka setelah Nomor HP & Gmail diverifikasi Admin"
+                ? lockReason ??
+                  "Terbuka setelah Nomor HP & Gmail diverifikasi Admin"
                 : undefined
           }
           onClick={() => setModalOpen(true)}
@@ -79,12 +115,16 @@ export function DialogueCard({
           {isLocked ? (
             <>
               <Lock className="h-3.5 w-3.5 text-[#f3c485]" />
-              Terkunci (Butuh Verifikasi)
+              {lockReason ? "Karakter Lain" : "Terkunci (Butuh Verifikasi)"}
             </>
           ) : (
             <>
               <Mic className="h-3.5 w-3.5" />
-              Upload / Rekam Suara
+              {personalStatus === "rejected" ||
+              personalStatus === "audition" ||
+              personalStatus === "selected"
+                ? "Upload Ulang Suara"
+                : "Upload / Rekam Suara"}
             </>
           )}
         </Button>

@@ -34,6 +34,7 @@ export const talents = pgTable("talents", {
   consentAgreed: boolean("consent_agreed").notNull().default(false),
   isVerified: boolean("is_verified").notNull().default(false),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  allowedCharacters: text("allowed_characters"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

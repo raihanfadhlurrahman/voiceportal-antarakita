@@ -1,8 +1,16 @@
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { audioSubmissions, dialogues, talents } from "@/db/schema";
-import { normalizeEmail, normalizePhone } from "@/lib/talent-validation";
-import type { AdminSubmissionItem, SubmissionStatus } from "@/types";
+import {
+  normalizeEmail,
+  normalizePhone,
+  parseAllowedCharacters,
+} from "@/lib/talent-validation";
+import type {
+  AdminSubmissionItem,
+  CharacterName,
+  SubmissionStatus,
+} from "@/types";
 
 export interface CreateSubmissionInput {
   dialogueId: number;
@@ -44,6 +52,7 @@ export async function createTalentAndSubmission(input: CreateSubmissionInput) {
   const [targetDialogue] = await db
     .select({
       id: dialogues.id,
+      characterName: dialogues.characterName,
       isAuditionSample: dialogues.isAuditionSample,
     })
     .from(dialogues)
@@ -67,10 +76,24 @@ export async function createTalentAndSubmission(input: CreateSubmissionInput) {
 
   const existingTalent = existingTalents[0] ?? null;
 
-  if (!targetDialogue.isAuditionSample && !existingTalent?.isVerified) {
-    throw new AuditionVerificationError(
-      "Dialog penuh hanya terbuka setelah Nomor HP dan Gmail kamu diverifikasi (lolos audisi) oleh Admin. Silakan kirim 2 dialog contoh audisi terlebih dahulu."
-    );
+  if (!targetDialogue.isAuditionSample) {
+    if (!existingTalent?.isVerified) {
+      throw new AuditionVerificationError(
+        "Dialog penuh hanya terbuka setelah Nomor HP dan Gmail kamu diverifikasi (lolos audisi) oleh Admin. Silakan kirim 2 dialog contoh audisi terlebih dahulu."
+      );
+    }
+
+    const allowed = parseAllowedCharacters(existingTalent.allowedCharacters);
+    if (
+      allowed &&
+      !allowed.includes(targetDialogue.characterName as CharacterName)
+    ) {
+      throw new AuditionVerificationError(
+        `Akun kamu saat ini lolos verifikasi khusus untuk karakter: ${allowed.join(
+          ", "
+        )}. Silakan isi karakter tersebut atau hubungi Admin bila ingin mengisi karakter lain.`
+      );
+    }
   }
 
   let talentId: string;
@@ -159,8 +182,10 @@ export async function getAdminSubmissions(
       characterName: dialogues.characterName,
       lineOrder: dialogues.lineOrder,
       dialogueText: dialogues.dialogueText,
+      isAuditionSample: dialogues.isAuditionSample,
       talentId: audioSubmissions.talentId,
       talentDisplayName: audioSubmissions.talentDisplayName,
+      talentIsVerified: talents.isVerified,
       audioUrl: audioSubmissions.audioUrl,
       fileSizeBytes: audioSubmissions.fileSizeBytes,
       mimeType: audioSubmissions.mimeType,
@@ -170,6 +195,7 @@ export async function getAdminSubmissions(
     })
     .from(audioSubmissions)
     .innerJoin(dialogues, eq(audioSubmissions.dialogueId, dialogues.id))
+    .innerJoin(talents, eq(audioSubmissions.talentId, talents.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(audioSubmissions.createdAt));
 
