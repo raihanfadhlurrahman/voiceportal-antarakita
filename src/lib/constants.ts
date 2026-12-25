@@ -39,8 +39,12 @@ export const ALLOWED_AUDIO_MIME_TYPES = [
   "audio/mp4",
   "audio/x-m4a",
   "audio/m4a",
+  "audio/aac",
   "audio/ogg",
+  "audio/ogg;codecs=opus",
   "audio/webm",
+  "audio/webm;codecs=opus",
+  "audio/flac",
 ] as const;
 
 export const ALLOWED_AUDIO_EXTENSIONS = [

@@ -45,11 +45,16 @@ export function VoiceRecorder({ onRecordingReady }: VoiceRecorderProps) {
           1,
           Math.round((Date.now() - startTimeRef.current) / 1000)
         );
-        const blob = new Blob(chunksRef.current, {
-          type: recorder.mimeType || "audio/webm",
-        });
-        const file = new File([blob], `recording-${Date.now()}.webm`, {
-          type: blob.type,
+        const rawMime = recorder.mimeType || "audio/webm";
+        const baseMime = rawMime.split(";")[0] || "audio/webm";
+        const ext = baseMime.includes("mp4")
+          ? "m4a"
+          : baseMime.includes("ogg")
+            ? "ogg"
+            : "webm";
+        const blob = new Blob(chunksRef.current, { type: baseMime });
+        const file = new File([blob], `recording-${Date.now()}.${ext}`, {
+          type: baseMime,
         });
 
         if (previewUrl) URL.revokeObjectURL(previewUrl);

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { upload } from "@vercel/blob/client";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { uploadPresigned } from "@vercel/blob/client";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AudioFileUploader } from "@/components/submission/AudioFileUploader";
@@ -35,6 +36,23 @@ export function SubmissionModal({
   });
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,7 +65,7 @@ export function SubmissionModal({
     setErrorMessage(null);
 
     try {
-      const blob = await upload(audioFile.name, audioFile, {
+      const blob = await uploadPresigned(audioFile.name, audioFile, {
         access: "public",
         handleUploadUrl: "/api/blob/upload",
       });
@@ -83,8 +101,15 @@ export function SubmissionModal({
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="animate-dialogue-reveal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border-2 border-[#d98c3d]/50 bg-[#141e1b] p-5 text-[#f3eedd] shadow-2xl shadow-black/60">
         <div className="flex items-start justify-between gap-2 border-b border-[#253630] pb-3">
           <div>
@@ -173,6 +198,7 @@ export function SubmissionModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
