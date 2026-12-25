@@ -12,6 +12,14 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  CONTACT_GMAIL,
+  CONTACT_GMAIL_URL,
+  CONTACT_IG_HANDLE,
+  CONTACT_IG_URL,
+  CONTACT_WA_DISPLAY,
+  CONTACT_WA_URL,
+} from "@/lib/contact";
 
 export function AuditionRulesSection() {
   const [open, setOpen] = useState(false);
@@ -190,6 +198,40 @@ export function AuditionRulesSection() {
                       untuk koordinasi kelengkapan dialog atau retake.
                     </li>
                   </ul>
+                </div>
+
+                <div className="rounded-xl border border-[#d98c3d]/40 bg-[#d98c3d]/10 p-3.5">
+                  <h3 className="text-sm font-bold text-[#f3c485]">
+                    Butuh Bantuan / Ada Pertanyaan?
+                  </h3>
+                  <p className="mt-1 text-xs text-[#d7dfd9]">
+                    Silakan hubungi admin langsung jika ada kendala rekaman atau
+                    pertanyaan seputar karakter:
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <a
+                      href={CONTACT_WA_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                    >
+                      WhatsApp: {CONTACT_WA_DISPLAY}
+                    </a>
+                    <a
+                      href={CONTACT_IG_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-pink-500/40 bg-pink-500/15 px-2.5 py-1 text-[11px] font-semibold text-pink-200 hover:bg-pink-500/25"
+                    >
+                      Instagram: {CONTACT_IG_HANDLE}
+                    </a>
+                    <a
+                      href={CONTACT_GMAIL_URL}
+                      className="rounded-lg border border-[#d98c3d]/45 bg-[#d98c3d]/15 px-2.5 py-1 text-[11px] font-semibold text-[#f3c485] hover:bg-[#d98c3d]/25"
+                    >
+                      Gmail: {CONTACT_GMAIL}
+                    </a>
+                  </div>
                 </div>
               </div>
 

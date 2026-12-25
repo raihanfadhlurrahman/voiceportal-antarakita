@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FloatingContactWidget } from "@/components/catalog/FloatingContactWidget";
 import { PublicNavLinks } from "@/components/catalog/PublicNavLinks";
 
 export default function PublicLayout({
@@ -72,9 +73,11 @@ export default function PublicLayout({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 py-7">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-7">
         {children}
       </main>
+
+      <FloatingContactWidget />
     </div>
   );
 }
