@@ -48,12 +48,19 @@ export default function PublicLayout({
         <div className="bg-ornament-strip h-1 w-full" />
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href="/" className="group flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d98c3d]/50 bg-[#d98c3d]/15 text-sm font-black text-[#f3c485] shadow-[0_0_16px_rgba(217,140,61,0.3)] transition group-hover:scale-105">
-              AK
-            </span>
+            <div className="relative h-10 w-14 shrink-0 transition duration-200 group-hover:scale-105">
+              <Image
+                src="/images/logo-antara-kita.png"
+                alt="Logo Antara Kita"
+                fill
+                priority
+                sizes="56px"
+                className="object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+              />
+            </div>
             <div>
               <span className="block text-base font-bold tracking-tight text-[#faf6ed] transition group-hover:text-[#f3c485]">
-                Antara Kita — Portal Voice Over
+                Portal Voice Over
               </span>
               <span className="block text-[11px] text-[#9cb0a6]">
                 Audisi &amp; Pengumpulan Dialog Game Edukasi

@@ -70,15 +70,25 @@ export function HomePortalClient({ dialogues }: HomePortalClientProps) {
               className="object-cover transition duration-700 hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0a100e] via-[#0a100e]/40 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d98c3d]/60 bg-[#d98c3d]/20 px-3 py-0.5 text-[11px] font-semibold text-[#f3c485] backdrop-blur-xs">
-                <Sparkles className="h-3 w-3" />
-                Game Edukasi Anti-Bullying
-              </span>
-              <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#faf6ed] drop-shadow">
-                {GAME_INFO.title}
-              </h1>
-              <p className="text-xs text-[#c7d3cd]">{GAME_INFO.genre}</p>
+            <div className="absolute bottom-4 left-4 right-4 space-y-2">
+              <div className="relative h-20 w-36 sm:h-24 sm:w-44">
+                <Image
+                  src="/images/logo-antara-kita.png"
+                  alt="Logo Antara Kita"
+                  fill
+                  priority
+                  sizes="176px"
+                  className="object-contain object-left drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d98c3d]/60 bg-[#d98c3d]/20 px-3 py-0.5 text-[11px] font-semibold text-[#f3c485] backdrop-blur-xs">
+                  <Sparkles className="h-3 w-3" />
+                  Game Edukasi Anti-Bullying
+                </span>
+                <span className="text-xs text-[#c7d3cd]">{GAME_INFO.genre}</span>
+              </div>
+              <h1 className="sr-only">{GAME_INFO.title}</h1>
             </div>
           </div>
 

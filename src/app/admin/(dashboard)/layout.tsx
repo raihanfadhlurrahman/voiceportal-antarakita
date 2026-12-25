@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/auth";
@@ -19,8 +20,17 @@ export default async function AdminDashboardLayout({
       <header className="sticky top-0 z-40 border-b border-[#253630] bg-[#0d1412]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-6">
-            <Link href="/admin" className="font-bold text-[#faf6ed]">
-              Admin — Antara Kita VO
+            <Link href="/admin" className="flex items-center gap-2.5 font-bold text-[#faf6ed]">
+              <span className="relative h-8 w-11 shrink-0">
+                <Image
+                  src="/images/logo-antara-kita.png"
+                  alt="Logo Antara Kita"
+                  fill
+                  sizes="44px"
+                  className="object-contain"
+                />
+              </span>
+              <span>Admin VO</span>
             </Link>
             <nav className="flex items-center gap-4 text-sm text-[#9cb0a6]">
               <Link href="/admin" className="transition hover:text-[#f3c485]">
