@@ -5,6 +5,10 @@ import { createPortal } from "react-dom";
 import { uploadPresigned } from "@vercel/blob/client";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  getExtensionFromMime,
+  inferAudioMimeFromFile,
+} from "@/lib/blob";
 import { AudioFileUploader } from "@/components/submission/AudioFileUploader";
 import { VoiceRecorder } from "@/components/submission/VoiceRecorder";
 import {
@@ -69,9 +73,19 @@ export function SubmissionModal({
     setErrorMessage(null);
 
     try {
-      const blob = await uploadPresigned(audioFile.name, audioFile, {
+      const resolvedMime = inferAudioMimeFromFile(
+        audioFile.name,
+        audioFile.type
+      );
+      const hasKnownExtension = /\.[a-z0-9]{2,5}$/i.test(audioFile.name);
+      const uploadPath = hasKnownExtension
+        ? audioFile.name
+        : `${audioFile.name}.${getExtensionFromMime(resolvedMime)}`;
+
+      const blob = await uploadPresigned(uploadPath, audioFile, {
         access: "public",
         handleUploadUrl: "/api/blob/upload",
+        contentType: resolvedMime,
       });
 
       const response = await fetch("/api/submissions", {
@@ -90,7 +104,7 @@ export function SubmissionModal({
           consentAgreed: identity.consentAgreed,
           audioUrl: blob.url,
           fileSizeBytes: audioFile.size,
-          mimeType: audioFile.type || "audio/webm",
+          mimeType: resolvedMime,
           durationSeconds,
         }),
       });

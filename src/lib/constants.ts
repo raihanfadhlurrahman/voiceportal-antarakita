@@ -40,10 +40,14 @@ export const ALLOWED_AUDIO_MIME_TYPES = [
   "audio/x-m4a",
   "audio/m4a",
   "audio/aac",
+  "audio/x-aac",
   "audio/ogg",
   "audio/ogg;codecs=opus",
+  "audio/opus",
   "audio/webm",
   "audio/webm;codecs=opus",
+  "audio/x-caf",
+  "audio/caf",
   "audio/flac",
 ] as const;
 
@@ -51,8 +55,12 @@ export const ALLOWED_AUDIO_EXTENSIONS = [
   ".mp3",
   ".wav",
   ".m4a",
+  ".aac",
   ".ogg",
+  ".opus",
   ".webm",
+  ".caf",
+  ".flac",
 ] as const;
 
 export const CONSENT_STATEMENT =

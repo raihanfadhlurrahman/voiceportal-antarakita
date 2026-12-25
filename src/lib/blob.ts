@@ -17,6 +17,30 @@ export function isAllowedAudioExtension(filename: string): boolean {
   return ALLOWED_AUDIO_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
 
+export function inferAudioMimeFromFile(
+  filename: string,
+  rawMimeType?: string
+): string {
+  const lower = filename.toLowerCase();
+  const baseMime = rawMimeType ? rawMimeType.split(";")[0].trim().toLowerCase() : "";
+
+  if (lower.endsWith(".m4a")) return "audio/mp4";
+  if (lower.endsWith(".mp3")) return "audio/mpeg";
+  if (lower.endsWith(".wav")) return "audio/wav";
+  if (lower.endsWith(".aac")) return "audio/aac";
+  if (lower.endsWith(".ogg")) return "audio/ogg";
+  if (lower.endsWith(".opus")) return "audio/opus";
+  if (lower.endsWith(".webm")) return "audio/webm";
+  if (lower.endsWith(".caf")) return "audio/x-caf";
+  if (lower.endsWith(".flac")) return "audio/flac";
+
+  if (baseMime && isAllowedAudioMime(baseMime)) {
+    return baseMime;
+  }
+
+  return "audio/mp4";
+}
+
 export function isWithinAudioSizeLimit(bytes: number): boolean {
   return bytes > 0 && bytes <= MAX_AUDIO_SIZE_BYTES;
 }
@@ -35,10 +59,20 @@ export function getExtensionFromMime(mimeType: string): string {
     case "audio/x-m4a":
     case "audio/m4a":
       return "m4a";
+    case "audio/aac":
+    case "audio/x-aac":
+      return "aac";
     case "audio/ogg":
       return "ogg";
+    case "audio/opus":
+      return "opus";
     case "audio/webm":
       return "webm";
+    case "audio/x-caf":
+    case "audio/caf":
+      return "caf";
+    case "audio/flac":
+      return "flac";
     default:
       return "audio";
   }
