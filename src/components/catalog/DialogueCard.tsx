@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mic } from "lucide-react";
+import { Lock, Mic, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InlineAudioPlayer } from "@/components/catalog/InlineAudioPlayer";
@@ -12,19 +12,29 @@ import type { PublicDialogueWithSubmissions } from "@/types";
 interface DialogueCardProps {
   dialogue: PublicDialogueWithSubmissions;
   previewOnly?: boolean;
+  isLocked?: boolean;
   onSubmissionSuccess?: () => void;
 }
 
 export function DialogueCard({
   dialogue,
   previewOnly = false,
+  isLocked = false,
   onSubmissionSuccess,
 }: DialogueCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const accentColor = getCharacterAccentColor(dialogue.characterName);
 
+  const disabled = previewOnly || isLocked;
+
   return (
-    <div className="game-card-frame bg-notebook-grid group relative mt-4 rounded-2xl border-2 border-[#2c4038] bg-[#131d1a]/95 p-4 pt-5 text-[#f3eedd] transition-all duration-300 hover:border-[#d98c3d]/65">
+    <div
+      className={`game-card-frame bg-notebook-grid group relative mt-4 rounded-2xl border-2 bg-[#131d1a]/95 p-4 pt-5 text-[#f3eedd] transition-all duration-300 ${
+        dialogue.isAuditionSample
+          ? "border-[#d98c3d]/70 shadow-[0_0_24px_-10px_rgba(217,140,61,0.45)]"
+          : "border-[#2c4038] hover:border-[#d98c3d]/65"
+      }`}
+    >
       {/* Sudut dekoratif tipis ala kartu buku catatan game */}
       <span
         aria-hidden="true"
@@ -41,6 +51,12 @@ export function DialogueCard({
 
       <div className="flex flex-wrap items-center justify-between gap-2 pr-3">
         <div className="flex flex-wrap items-center gap-2">
+          {dialogue.isAuditionSample && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#d98c3d] px-2.5 py-0.5 text-[11px] font-bold text-[#0a100e]">
+              <Sparkles className="h-3 w-3" />
+              Contoh Audisi
+            </span>
+          )}
           <Badge>Scene {dialogue.sceneNumber}</Badge>
           <span className="text-xs text-[#9cb0a6]">
             {dialogue.sceneTitle} • {dialogue.sectionLabel} (#{dialogue.lineOrder})
@@ -49,16 +65,28 @@ export function DialogueCard({
 
         <Button
           size="sm"
-          disabled={previewOnly}
+          variant={isLocked ? "outline" : "default"}
+          disabled={disabled}
           title={
             previewOnly
               ? "Hubungkan Neon & jalankan npm run db:seed untuk mengaktifkan upload"
-              : undefined
+              : isLocked
+                ? "Terbuka setelah Nomor HP & Gmail diverifikasi Admin"
+                : undefined
           }
           onClick={() => setModalOpen(true)}
         >
-          <Mic className="h-3.5 w-3.5" />
-          Upload / Rekam Suara
+          {isLocked ? (
+            <>
+              <Lock className="h-3.5 w-3.5 text-[#f3c485]" />
+              Terkunci (Butuh Verifikasi)
+            </>
+          ) : (
+            <>
+              <Mic className="h-3.5 w-3.5" />
+              Upload / Rekam Suara
+            </>
+          )}
         </Button>
       </div>
 
@@ -91,7 +119,7 @@ export function DialogueCard({
         </div>
       )}
 
-      {modalOpen && !previewOnly && (
+      {modalOpen && !disabled && (
         <SubmissionModal
           dialogue={dialogue}
           onClose={() => setModalOpen(false)}

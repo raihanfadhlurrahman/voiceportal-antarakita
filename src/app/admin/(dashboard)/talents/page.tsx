@@ -1,4 +1,4 @@
-import { TalentTable } from "@/components/admin/TalentTable";
+import { AdminTalentsClient } from "@/components/admin/AdminTalentsClient";
 import { getAdminTalents } from "@/db/queries/talents";
 import type { AdminTalentItem } from "@/types";
 
@@ -18,14 +18,15 @@ export default async function AdminTalentsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold text-[#faf6ed]">
-          Data Diri Talent &amp; Dokumentasi Skripsi
+          Data Diri Talent &amp; Verifikasi Audisi
         </h1>
         <p className="text-sm text-[#9cb0a6]">
-          Daftar identitas talent privat beserta status persetujuan (Informed
-          Consent) dan ekspor CSV.
+          Verifikasi Nomor HP &amp; Gmail talent yang lolos audisi agar dapat
+          melanjutkan ke dialog penuh, serta ekspor CSV untuk dokumentasi
+          skripsi.
         </p>
       </div>
-      <TalentTable talents={talents} />
+      <AdminTalentsClient initialTalents={talents} />
     </div>
   );
 }

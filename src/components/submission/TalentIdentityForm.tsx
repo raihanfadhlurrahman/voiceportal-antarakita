@@ -7,12 +7,16 @@ import { CONSENT_STATEMENT } from "@/lib/constants";
 export interface TalentIdentityValues {
   displayName: string;
   fullName: string;
-  contact: string;
+  phoneNumber: string;
+  email: string;
+  gender: string;
+  age: string;
+  domicile: string;
   voiceNotes: string;
   consentAgreed: boolean;
 }
 
-const STORAGE_KEY = "antara_kita_talent_identity";
+export const TALENT_STORAGE_KEY = "antara_kita_talent_identity_v2";
 
 interface TalentIdentityFormProps {
   values: TalentIdentityValues;
@@ -25,20 +29,23 @@ export function TalentIdentityForm({
 }: TalentIdentityFormProps) {
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(TALENT_STORAGE_KEY);
       if (!saved) return;
       const parsed = JSON.parse(saved) as Partial<TalentIdentityValues>;
       onChange({
         ...values,
         displayName: parsed.displayName ?? "",
         fullName: parsed.fullName ?? "",
-        contact: parsed.contact ?? "",
+        phoneNumber: parsed.phoneNumber ?? "",
+        email: parsed.email ?? "",
+        gender: parsed.gender ?? "",
+        age: parsed.age ?? "",
+        domicile: parsed.domicile ?? "",
         voiceNotes: parsed.voiceNotes ?? "",
       });
     } catch {
       // Abaikan jika localStorage tidak valid
     }
-    // Jalankan sekali saat modal dibuka
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -51,11 +58,15 @@ export function TalentIdentityForm({
 
     try {
       localStorage.setItem(
-        STORAGE_KEY,
+        TALENT_STORAGE_KEY,
         JSON.stringify({
           displayName: next.displayName,
           fullName: next.fullName,
-          contact: next.contact,
+          phoneNumber: next.phoneNumber,
+          email: next.email,
+          gender: next.gender,
+          age: next.age,
+          domicile: next.domicile,
           voiceNotes: next.voiceNotes,
         })
       );
@@ -66,48 +77,111 @@ export function TalentIdentityForm({
 
   return (
     <div className="space-y-3">
-      <div>
-        <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
-          Nama Panggilan / Nama Credits *
-        </label>
-        <Input
-          required
-          placeholder="Tampil publik di web & credits game"
-          value={values.displayName}
-          onChange={(e) => updateField("displayName", e.target.value)}
-        />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+            Nama Lengkap * <span className="text-[#8ea399]">(arsip skripsi)</span>
+          </label>
+          <Input
+            required
+            placeholder="Sesuai identitas resmi"
+            value={values.fullName}
+            onChange={(e) => updateField("fullName", e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+            Nama Panggilan (Credits) *
+          </label>
+          <Input
+            required
+            placeholder="Tampil di web & credits game"
+            value={values.displayName}
+            onChange={(e) => updateField("displayName", e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+            Nomor HP (WhatsApp) *
+          </label>
+          <Input
+            required
+            type="tel"
+            placeholder="08xxxxxxxxxx"
+            value={values.phoneNumber}
+            onChange={(e) => updateField("phoneNumber", e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+            Alamat Gmail * <span className="text-[#8ea399]">(verifikasi)</span>
+          </label>
+          <Input
+            required
+            type="email"
+            placeholder="nama@gmail.com"
+            value={values.email}
+            onChange={(e) => updateField("email", e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+            Jenis Kelamin *
+          </label>
+          <select
+            required
+            value={values.gender}
+            onChange={(e) => updateField("gender", e.target.value)}
+            className="flex h-9 w-full rounded-xl border border-[#2c4039] bg-[#0f1715] px-3 py-1 text-sm text-[#f3eedd] focus:border-[#d98c3d] focus:outline-none"
+          >
+            <option value="">Pilih...</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+            Usia *
+          </label>
+          <Input
+            required
+            type="number"
+            min={5}
+            max={99}
+            placeholder="Contoh: 20"
+            value={values.age}
+            onChange={(e) => updateField("age", e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+            Domisili *
+          </label>
+          <Input
+            required
+            placeholder="Contoh: Yogyakarta"
+            value={values.domicile}
+            onChange={(e) => updateField("domicile", e.target.value)}
+          />
+        </div>
       </div>
 
       <div>
         <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
-          Nama Lengkap * <span className="text-[#8ea399]">(khusus arsip skripsi)</span>
+          Perangkat Rekaman <span className="text-[#8ea399]">(opsional)</span>
         </label>
         <Input
-          required
-          placeholder="Nama lengkap sesuai identitas"
-          value={values.fullName}
-          onChange={(e) => updateField("fullName", e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
-          Kontak WhatsApp / Email * <span className="text-[#8ea399]">(privat untuk Admin)</span>
-        </label>
-        <Input
-          required
-          placeholder="08xxxxxxxxxx atau email@contoh.com"
-          value={values.contact}
-          onChange={(e) => updateField("contact", e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
-          Catatan Suara / Perangkat <span className="text-[#8ea399]">(opsional)</span>
-        </label>
-        <Input
-          placeholder='Misal: "Suara anak laki-laki / HP Realme"'
+          placeholder='Contoh: "Mic HP Samsung / Mic Condenser BM800"'
           value={values.voiceNotes}
           onChange={(e) => updateField("voiceNotes", e.target.value)}
         />

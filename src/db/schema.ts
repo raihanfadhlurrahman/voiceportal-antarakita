@@ -17,15 +17,23 @@ export const dialogues = pgTable("dialogues", {
   sectionLabel: text("section_label").notNull(),
   emotionDirection: text("emotion_direction"),
   dialogueText: text("dialogue_text").notNull(),
+  isAuditionSample: boolean("is_audition_sample").notNull().default(false),
 });
 
 export const talents = pgTable("talents", {
   id: uuid("id").defaultRandom().primaryKey(),
   displayName: text("display_name").notNull(),
   fullName: text("full_name").notNull(),
+  phoneNumber: text("phone_number"),
+  email: text("email"),
+  gender: text("gender"),
+  age: integer("age"),
+  domicile: text("domicile"),
   contact: text("contact").notNull(),
   voiceNotes: text("voice_notes"),
   consentAgreed: boolean("consent_agreed").notNull().default(false),
+  isVerified: boolean("is_verified").notNull().default(false),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

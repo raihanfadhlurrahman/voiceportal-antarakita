@@ -29,6 +29,7 @@ export interface PublicDialogueWithSubmissions {
   sectionLabel: string;
   emotionDirection: string | null;
   dialogueText: string;
+  isAuditionSample: boolean;
   submissions: PublicSubmission[];
 }
 
@@ -54,9 +55,16 @@ export interface AdminTalentItem {
   id: string;
   displayName: string;
   fullName: string;
+  phoneNumber: string | null;
+  email: string | null;
+  gender: string | null;
+  age: number | null;
+  domicile: string | null;
   contact: string;
   voiceNotes: string | null;
   consentAgreed: boolean;
+  isVerified: boolean;
+  verifiedAt: string | null;
   submissionCount: number;
   createdAt: string;
 }

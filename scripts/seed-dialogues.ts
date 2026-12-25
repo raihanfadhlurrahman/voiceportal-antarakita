@@ -43,11 +43,15 @@ async function main() {
           sectionLabel: item.sectionLabel,
           emotionDirection: item.emotionDirection ?? null,
           dialogueText: item.dialogueText,
+          isAuditionSample: Boolean(item.isAuditionSample),
         })
         .where(eq(dialogues.id, existing[0].id));
       updatedCount += 1;
     } else {
-      await db.insert(dialogues).values(item);
+      await db.insert(dialogues).values({
+        ...item,
+        isAuditionSample: Boolean(item.isAuditionSample),
+      });
       insertedCount += 1;
     }
   }

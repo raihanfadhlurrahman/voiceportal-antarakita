@@ -10,6 +10,7 @@ import {
   Sparkles,
   UserCheck,
 } from "lucide-react";
+import { AuditionRulesSection } from "@/components/catalog/AuditionRulesSection";
 import { Badge } from "@/components/ui/badge";
 import {
   CHARACTER_PROFILES,
@@ -130,6 +131,8 @@ export function HomePortalClient({ dialogues }: HomePortalClientProps) {
           </div>
         </div>
       </section>
+
+      <AuditionRulesSection />
 
       {/* ================================================================= */}
       {/* PILIH PLAYER & KARAKTER TOKOH (KLIK -> PINDAH HALAMAN DIALOG)     */}

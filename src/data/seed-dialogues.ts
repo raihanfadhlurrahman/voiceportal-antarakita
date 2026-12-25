@@ -154,6 +154,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Tempo meningkat lalu mendadak tegang saat Raka terpeleset",
     dialogueText:
       "Pertandingan berlangsung sengit menjelang menit-menit akhir. Raka berlari kencang mengejar umpan terobosan. Ini kesempatan emas bagi Raka untuk mencetak gol ke gawang Budi dan membawa tim kalian menang. Tapi... saat hendak menendang, kaki Raka terpeleset rumput. Bola melambung liar jauh ke luar garis lapangan. Peluit panjang wasit berbunyi. Tim kamu kalah.",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 1,
@@ -172,6 +173,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     sectionLabel: "Dialog Inti",
     emotionDirection: "Tertawa lepas sambil berkacak pinggang, nada mengejek",
     dialogueText: "Aduh, Raka! Kamu nendang apa sih? Angin?!",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 1,
@@ -182,6 +184,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Berdiri di depan gawang sambil tertawa terbahak-bahak",
     dialogueText:
       "Hahaha! Untung melambung ke langit! Makanya olahraga dong, Ka!",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 1,
@@ -192,6 +195,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Menonton dari tepi lapangan, tertawa geli/centil",
     dialogueText:
       "Hahaha, ya ampun, padahal gawangnya segede itu, kok gak bisa gitu doang!",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 1,
@@ -251,6 +255,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Tegas, tenang, membela tanpa berteriak atau kasar",
     dialogueText:
       "Udah, Jar. Nggak usah bawa-bawa nama orang tua gitu. Semua orang juga bisa kepleset.",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 1,
@@ -597,6 +602,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Berbisik menekan dengan senyum sinis, mengancam halus",
     dialogueText:
       "Lagian ngapain sih mau sekelompok sama dia? Mending kamu minta tukar kelompok gih ke Bu Rina. Pokoknya... kalau kamu tetep mau sekelompok sama Raka, nanti kamu nggak bakalan kita temenin main lagi lho!",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 3,
@@ -664,6 +670,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     sectionLabel: "Respons Pilihan B",
     emotionDirection: "Pelan, sangat tersentuh dan tulus berterima kasih",
     dialogueText: "Iya, Dit... makasih banyak ya.",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 3,
@@ -731,6 +738,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Tegas menegur dari depan kelas agar mendidik",
     dialogueText:
       "Dito, tidak boleh pilih-pilih teman! Belajar bekerja sama dengan siapa saja!",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 3,
@@ -795,6 +803,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Monolog batin — pelan, reflektif, ada beban moral",
     dialogueText:
       "Aku melihat semuanya. Setiap hari. Aku tahu apa yang terjadi. Tapi apakah aku sudah melakukan sesuatu yang benar? Besok, semuanya mungkin akan memuncak.",
+    isAuditionSample: true,
   },
 
   // =========================================================================
@@ -837,6 +846,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     sectionLabel: "Dialog Inti",
     emotionDirection: "Tertawa kecil menyindir",
     dialogueText: "Iya, kasian yang sekelompok sama kamu.",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 5,
@@ -884,6 +894,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     sectionLabel: "Dialog Inti",
     emotionDirection: "Mengejek dengan nada memprovokasi",
     dialogueText: "Wih, diem aja. Malu ya?",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 5,
@@ -1032,6 +1043,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     sectionLabel: "Respons Pilihan A",
     emotionDirection: "Pelan, lega, tulus memaafkan",
     dialogueText: "Iya, Dit... nggak apa-apa kok.",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 6,
@@ -1163,6 +1175,7 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Hangat, bangga, menguatkan sikap saling menjaga",
     dialogueText:
       "Ibu bangga dengan siswa yang berani berkata benar. Dan Ibu ingin kita semua bisa saling menjaga satu sama lain di kelas ini.",
+    isAuditionSample: true,
   },
   {
     sceneNumber: 7,
@@ -1297,5 +1310,6 @@ export const SEED_DIALOGUES: NewDialogueRow[] = [
     emotionDirection: "Hangat, menginspirasi, artikulasi jelas sebagai penutup game",
     dialogueText:
       "Menjadi saksi yang ikut melihat bukan berarti kamu tidak punya pilihan. Justru, kamu punya lebih banyak pilihan dari yang kamu kira. Jaga batas bercanda, jauhi bercandaan fisik yang bisa melukai, dan berani berkata benar, membantu, atau mencari bantuan — itulah langkah nyata menghentikan perundungan.",
+    isAuditionSample: true,
   },
 ];

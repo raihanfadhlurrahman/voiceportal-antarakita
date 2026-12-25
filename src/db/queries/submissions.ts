@@ -1,13 +1,18 @@
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { audioSubmissions, dialogues, talents } from "@/db/schema";
+import { normalizeEmail, normalizePhone } from "@/lib/talent-validation";
 import type { AdminSubmissionItem, SubmissionStatus } from "@/types";
 
 export interface CreateSubmissionInput {
   dialogueId: number;
   displayName: string;
   fullName: string;
-  contact: string;
+  phoneNumber: string;
+  email: string;
+  gender: string;
+  age: number;
+  domicile: string;
   voiceNotes?: string;
   consentAgreed: boolean;
   audioUrl: string;
@@ -16,34 +21,91 @@ export interface CreateSubmissionInput {
   durationSeconds?: number | null;
 }
 
+export class AuditionVerificationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AuditionVerificationError";
+  }
+}
+
+export class DialogueNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DialogueNotFoundError";
+  }
+}
+
 export async function createTalentAndSubmission(input: CreateSubmissionInput) {
   const db = getDb();
+  const normalizedPhone = normalizePhone(input.phoneNumber);
+  const normalizedEmail = normalizeEmail(input.email);
+  const combinedContact = `${normalizedPhone} • ${normalizedEmail}`;
 
-  // Cocokkan talent berdasarkan kontak + nama lengkap agar pengirim yang sama
-  // tidak menduplikasi baris talent di rekap skripsi.
+  const [targetDialogue] = await db
+    .select({
+      id: dialogues.id,
+      isAuditionSample: dialogues.isAuditionSample,
+    })
+    .from(dialogues)
+    .where(eq(dialogues.id, input.dialogueId))
+    .limit(1);
+
+  if (!targetDialogue) {
+    throw new DialogueNotFoundError("Baris dialog tidak ditemukan.");
+  }
+
   const existingTalents = await db
     .select()
     .from(talents)
     .where(
       and(
-        eq(talents.contact, input.contact.trim()),
-        eq(talents.fullName, input.fullName.trim())
+        eq(talents.phoneNumber, normalizedPhone),
+        eq(talents.email, normalizedEmail)
       )
     )
     .limit(1);
 
+  const existingTalent = existingTalents[0] ?? null;
+
+  if (!targetDialogue.isAuditionSample && !existingTalent?.isVerified) {
+    throw new AuditionVerificationError(
+      "Dialog penuh hanya terbuka setelah Nomor HP dan Gmail kamu diverifikasi (lolos audisi) oleh Admin. Silakan kirim 2 dialog contoh audisi terlebih dahulu."
+    );
+  }
+
   let talentId: string;
-  if (existingTalents.length > 0) {
-    talentId = existingTalents[0].id;
+  let isVerified = false;
+
+  if (existingTalent) {
+    talentId = existingTalent.id;
+    isVerified = existingTalent.isVerified;
+    await db
+      .update(talents)
+      .set({
+        displayName: input.displayName.trim(),
+        fullName: input.fullName.trim(),
+        gender: input.gender.trim(),
+        age: input.age,
+        domicile: input.domicile.trim(),
+        contact: combinedContact,
+        voiceNotes: input.voiceNotes?.trim() || existingTalent.voiceNotes,
+      })
+      .where(eq(talents.id, talentId));
   } else {
     const [insertedTalent] = await db
       .insert(talents)
       .values({
         displayName: input.displayName.trim(),
         fullName: input.fullName.trim(),
-        contact: input.contact.trim(),
+        phoneNumber: normalizedPhone,
+        email: normalizedEmail,
+        gender: input.gender.trim(),
+        age: input.age,
+        domicile: input.domicile.trim(),
+        contact: combinedContact,
         voiceNotes: input.voiceNotes?.trim() || null,
         consentAgreed: input.consentAgreed,
+        isVerified: false,
       })
       .returning({ id: talents.id });
     talentId = insertedTalent.id;
@@ -63,7 +125,7 @@ export async function createTalentAndSubmission(input: CreateSubmissionInput) {
     })
     .returning();
 
-  return submission;
+  return { submission, isVerified };
 }
 
 export interface AdminSubmissionFilters {

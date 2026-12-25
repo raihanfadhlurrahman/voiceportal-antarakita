@@ -18,6 +18,7 @@ function buildPreviewDialogues(): PublicDialogueWithSubmissions[] {
     sectionLabel: item.sectionLabel,
     emotionDirection: item.emotionDirection ?? null,
     dialogueText: item.dialogueText,
+    isAuditionSample: Boolean(item.isAuditionSample),
     submissions: [],
   }));
 }
