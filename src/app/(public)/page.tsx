@@ -50,7 +50,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-6">
       {statusNotice && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+        <div className="rounded-2xl border border-[#d98c3d]/40 bg-[#d98c3d]/10 px-4 py-3 text-xs text-[#f3c485]">
           {statusNotice}
         </div>
       )}

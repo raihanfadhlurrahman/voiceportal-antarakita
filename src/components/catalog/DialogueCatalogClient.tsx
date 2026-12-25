@@ -43,7 +43,6 @@ export function DialogueCatalogClient({
   const [selectedScene, setSelectedScene] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Hitung statistik dialog & rekaman per karakter
   const characterStats = useMemo(() => {
     const stats = new Map<
       string,
@@ -71,7 +70,6 @@ export function DialogueCatalogClient({
     return stats;
   }, [dialogues]);
 
-  // Daftar karakter unik per scene untuk chip interaktif pada kartu Scene
   const charactersByScene = useMemo(() => {
     const map = new Map<number, CharacterName[]>();
     for (const item of dialogues) {
@@ -94,7 +92,6 @@ export function DialogueCatalogClient({
     );
   }, [selectedCharacter]);
 
-  // Scene yang relevan hanya untuk karakter yang sedang dipilih
   const availableScenesForCharacter = useMemo(() => {
     if (!selectedCharacter) return [];
     const sceneNums = characterStats.get(selectedCharacter)?.scenes ?? [];
@@ -163,66 +160,64 @@ export function DialogueCatalogClient({
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* =================================================================== */}
       {/* BAGIAN 1: INFORMASI GAME & PANDUAN REKAMAN                         */}
       {/* =================================================================== */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <section className="animate-fade-up overflow-hidden rounded-2xl border-2 border-[#2a3c35] bg-[#141e1b]/90 shadow-2xl shadow-black/40 backdrop-blur-md">
         <div className="grid md:grid-cols-5">
-          <div className="relative min-h-[220px] md:col-span-2">
+          <div className="relative min-h-[240px] overflow-hidden md:col-span-2">
             <Image
               src={GAME_INFO.heroImage}
               alt="Suasana Ruang Kelas Game Edukasi Antara Kita"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 40vw"
-              className="object-cover"
+              className="object-cover transition duration-700 hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/20 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 text-white">
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-950">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d1412] via-[#0d1412]/45 to-transparent" />
+            <div className="absolute bottom-4 left-4 right-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d98c3d]/50 bg-[#d98c3d]/20 px-3 py-0.5 text-[11px] font-semibold text-[#f3c485] backdrop-blur-xs">
                 <Sparkles className="h-3 w-3" />
                 Game Edukasi Anti-Bullying
               </span>
-              <h1 className="mt-1.5 text-2xl font-bold tracking-tight">
+              <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#faf6ed] drop-shadow">
                 {GAME_INFO.title}
               </h1>
-              <p className="text-xs text-slate-200">{GAME_INFO.genre}</p>
+              <p className="text-xs text-[#c7d3cd]">{GAME_INFO.genre}</p>
             </div>
           </div>
 
-          <div className="space-y-4 p-5 sm:p-6 md:col-span-3">
+          <div className="flex flex-col justify-between space-y-4 p-5 sm:p-6 md:col-span-3">
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <Badge variant="secondary">{GAME_INFO.targetAudience}</Badge>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#9cb0a6]">
+                <Badge>{GAME_INFO.targetAudience}</Badge>
                 <span>•</span>
                 <span>{dialogues.length} Total Baris Dialog (Scene 0–8)</span>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-slate-700">
+              <p className="mt-3 text-sm leading-relaxed text-[#e3ddd0]">
                 {GAME_INFO.synopsis}
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <p className="mt-2 text-xs leading-relaxed text-[#9cb0a6]">
                 {GAME_INFO.castingGoal}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-              <p className="text-xs font-semibold text-slate-800">
-                Alur Ikut Mengisi Suara (3 Langkah Mudah):
+            <div className="rounded-xl border border-[#2a3c35] bg-[#0f1715]/90 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#f3c485]">
+                Alur Ikut Mengisi Suara (3 Langkah Mudah)
               </p>
-              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-xs text-slate-600">
+              <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-[#c7d3cd]">
                 <li>
-                  Kenali <strong>Player &amp; Karakter Tokoh</strong> di bawah,
-                  lalu lihat gambaran <strong>Alur Scene</strong> supaya paham
+                  Kenali <strong className="text-[#faf6ed]">Player &amp; Karakter Tokoh</strong> di bawah,
+                  lalu lihat gambaran <strong className="text-[#faf6ed]">Alur Scene</strong> supaya paham
                   suasana ceritanya.
                 </li>
                 <li>
-                  <strong>Klik salah satu kartu Karakter</strong> yang cocok
+                  <strong className="text-[#faf6ed]">Klik salah satu kartu Karakter</strong> yang cocok
                   dengan suaramu untuk membuka daftar dialognya.
                 </li>
-                <li>
-                  {GAME_INFO.recordingTips[2]}
-                </li>
+                <li>{GAME_INFO.recordingTips[2]}</li>
               </ol>
             </div>
           </div>
@@ -232,13 +227,16 @@ export function DialogueCatalogClient({
       {/* =================================================================== */}
       {/* BAGIAN 2: TAMPILAN PLAYER & KARAKTER TOKOH BESERTA FOTO             */}
       {/* =================================================================== */}
-      <section className="space-y-5">
+      <section
+        className="animate-fade-up space-y-5"
+        style={{ animationDelay: "100ms" }}
+      >
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-            <UserCheck className="h-5 w-5 text-slate-700" />
+          <h2 className="flex items-center gap-2 text-xl font-bold text-[#faf6ed]">
+            <UserCheck className="h-5 w-5 text-[#d98c3d]" />
             Kenali Player &amp; Karakter Tokoh
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#9cb0a6]">
             Klik karakter yang ingin kamu isi suaranya. Daftar dialog akan
             langsung muncul di bagian bawah sesuai karakter yang kamu pilih.
           </p>
@@ -260,36 +258,42 @@ export function DialogueCatalogClient({
                   selectCharacterAndScroll(playerProfile.name);
                 }
               }}
-              className={`group cursor-pointer overflow-hidden rounded-2xl border bg-white transition hover:shadow-md ${
-                isSelected
-                  ? "border-slate-900 ring-2 ring-slate-900/15"
-                  : "border-slate-200 hover:border-slate-300"
-              }`}
+              style={{
+                borderColor: isSelected ? playerProfile.accentColor : undefined,
+                boxShadow: isSelected
+                  ? `0 0 28px -6px ${playerProfile.accentColor}66`
+                  : undefined,
+              }}
+              className="group cursor-pointer overflow-hidden rounded-2xl border-2 border-[#2a3c35] bg-[#141e1b]/95 transition-all duration-300 hover:-translate-y-1 hover:border-[#3b729f] hover:shadow-[0_14px_34px_-10px_rgba(59,114,159,0.35)]"
             >
               <div className="grid sm:grid-cols-4">
-                <div className="relative h-64 bg-slate-100 sm:h-auto sm:min-h-[220px]">
+                <div className="relative h-64 overflow-hidden bg-[#1a2622] sm:h-auto sm:min-h-[230px]">
                   {playerProfile.imagePath && (
                     <Image
                       src={playerProfile.imagePath}
                       alt={playerProfile.name}
                       fill
                       sizes="(max-width: 640px) 100vw, 25vw"
-                      className="object-cover object-top transition duration-300 group-hover:scale-[1.02]"
+                      className="object-cover object-top transition duration-500 group-hover:scale-105"
                     />
                   )}
-                  <span className="absolute left-3 top-3 rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d1412]/70 via-transparent to-transparent" />
+                  <span
+                    className="absolute left-3 top-3 rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md"
+                    style={{ backgroundColor: playerProfile.accentColor }}
+                  >
                     Player / Tokoh Utama
                   </span>
                 </div>
 
                 <div className="flex flex-col justify-between space-y-3 p-5 sm:col-span-3">
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-lg font-bold text-slate-900">
+                        <h3 className="text-xl font-bold text-[#faf6ed]">
                           {playerProfile.name}
                         </h3>
-                        <p className="text-xs font-medium text-amber-700">
+                        <p className="text-xs font-medium text-[#7eb3de]">
                           {playerProfile.roleLabel}
                         </p>
                       </div>
@@ -309,24 +313,29 @@ export function DialogueCatalogClient({
                       </div>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-slate-700">
+                    <p className="text-sm leading-relaxed text-[#d7dfd9]">
                       {playerProfile.shortBio}
                     </p>
-                    <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                      <strong>Karakteristik suara yang dicari:</strong>{" "}
+                    <p className="rounded-xl border border-[#253630] bg-[#0f1715]/90 px-3.5 py-2.5 text-xs text-[#b8c4be]">
+                      <strong className="text-[#f3c485]">
+                        Karakteristik suara yang dicari:
+                      </strong>{" "}
                       {playerProfile.voiceProfile}
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs font-medium text-[#8ea399]">
                       Nuansa: {playerProfile.toneBadge}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white group-hover:bg-slate-800">
+                    <span
+                      className="inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:brightness-110"
+                      style={{ backgroundColor: playerProfile.accentColor }}
+                    >
                       {isSelected
                         ? "Sedang Dipilih — Lihat Dialog di Bawah"
                         : "Pilih Dito & Lihat Dialog"}
-                      <ChevronRight className="h-3.5 w-3.5" />
+                      <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </div>
@@ -337,7 +346,7 @@ export function DialogueCatalogClient({
 
         {/* Grid Karakter Pendukung & Narator */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {otherProfiles.map((profile) => {
+          {otherProfiles.map((profile, idx) => {
             const stats = characterStats.get(profile.name);
             const isSelected = selectedCharacter === profile.name;
 
@@ -353,56 +362,66 @@ export function DialogueCatalogClient({
                     selectCharacterAndScroll(profile.name);
                   }
                 }}
-                className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition hover:shadow-md ${
-                  isSelected
-                    ? "border-slate-900 ring-2 ring-slate-900/15"
-                    : "border-slate-200 hover:border-slate-300"
-                }`}
+                style={{
+                  animationDelay: `${120 + idx * 55}ms`,
+                  borderColor: isSelected ? profile.accentColor : undefined,
+                  boxShadow: isSelected
+                    ? `0 0 24px -6px ${profile.accentColor}70`
+                    : undefined,
+                }}
+                className="animate-fade-up group flex cursor-pointer flex-col overflow-hidden rounded-2xl border-2 border-[#2a3c35] bg-[#141e1b]/95 transition-all duration-300 hover:-translate-y-1 hover:border-[#d98c3d]/60 hover:shadow-xl hover:shadow-black/40"
               >
-                <div className="relative h-52 bg-slate-100">
+                <div className="relative h-52 overflow-hidden bg-[#1a2622]">
                   {profile.imagePath ? (
                     <Image
                       src={profile.imagePath}
                       alt={profile.name}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+                      className="object-cover object-top transition duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-slate-900 text-white">
+                    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#0f1715] text-white">
                       <Image
                         src={GAME_INFO.heroImage}
                         alt="Narator Antara Kita"
                         fill
                         sizes="(max-width: 640px) 100vw, 33vw"
-                        className="object-cover opacity-35"
+                        className="object-cover opacity-35 transition duration-500 group-hover:scale-105"
                       />
                       <div className="relative z-10 flex flex-col items-center gap-2 text-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15 backdrop-blur-xs">
-                          <Mic className="h-7 w-7 text-amber-300" />
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#d98c3d]/40 bg-[#141e1b]/80 shadow-lg backdrop-blur-xs">
+                          <Mic className="h-7 w-7 text-[#f3c485]" />
                         </div>
-                        <span className="text-xs font-medium text-slate-100">
+                        <span className="text-xs font-medium text-[#f3eedd]">
                           Pembawa Cerita (Voice Over)
                         </span>
                       </div>
                     </div>
                   )}
 
-                  <div className="absolute right-2.5 top-2.5 flex gap-1">
-                    <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 shadow-xs">
-                      {stats?.lineCount ?? 0} Dialog
-                    </span>
-                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141e1b] via-transparent to-transparent opacity-70" />
+
+                  <span
+                    className="absolute left-3 top-3 rounded-lg px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow"
+                    style={{ backgroundColor: profile.accentColor }}
+                  >
+                    {profile.name}
+                  </span>
+
+                  <span className="absolute right-2.5 top-3 rounded-full border border-[#2c4039] bg-[#0d1412]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#f3eedd] backdrop-blur-xs">
+                    {stats?.lineCount ?? 0} Dialog
+                  </span>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-base font-bold text-slate-900">
+                        <h3 className="text-base font-bold text-[#faf6ed]">
                           {profile.name}
                         </h3>
-                        <p className="text-xs font-medium text-amber-700">
+                        <p className="text-xs font-medium text-[#f3c485]">
                           {profile.roleLabel}
                         </p>
                       </div>
@@ -417,21 +436,22 @@ export function DialogueCatalogClient({
                       </Badge>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-slate-600">
+                    <p className="text-xs leading-relaxed text-[#c7d3cd]">
                       {profile.shortBio}
                     </p>
-                    <p className="rounded-lg bg-slate-50 p-2 text-[11px] leading-relaxed text-slate-600">
-                      <strong>Suara:</strong> {profile.voiceProfile}
+                    <p className="rounded-xl border border-[#253630] bg-[#0f1715]/85 p-2.5 text-[11px] leading-relaxed text-[#9cb0a6]">
+                      <strong className="text-[#e3ddd0]">Suara:</strong>{" "}
+                      {profile.voiceProfile}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-2.5">
-                    <span className="text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between border-t border-[#23332d] pt-2.5">
+                    <span className="text-[11px] text-[#8ea399]">
                       {profile.toneBadge}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 group-hover:underline">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#f3c485] group-hover:underline">
                       {isSelected ? "Terpilih" : "Lihat Dialog"}
-                      <ChevronRight className="h-3.5 w-3.5" />
+                      <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </div>
@@ -444,13 +464,16 @@ export function DialogueCatalogClient({
       {/* =================================================================== */}
       {/* BAGIAN 3: PENJELASAN SETIAP SCENE BESERTA FOTO ADEGAN               */}
       {/* =================================================================== */}
-      <section className="space-y-5">
+      <section
+        className="animate-fade-up space-y-5"
+        style={{ animationDelay: "180ms" }}
+      >
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-            <Clapperboard className="h-5 w-5 text-slate-700" />
+          <h2 className="flex items-center gap-2 text-xl font-bold text-[#faf6ed]">
+            <Clapperboard className="h-5 w-5 text-[#d98c3d]" />
             Penjelasan Tiap Scene (Alur Cerita Game)
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#9cb0a6]">
             Pahami suasana dan kejadian di setiap scene. Kamu juga bisa klik
             nama karakter di dalam kartu scene untuk langsung membuka dialog
             karakter pada scene tersebut.
@@ -468,49 +491,47 @@ export function DialogueCatalogClient({
             return (
               <div
                 key={scene.sceneNumber}
-                className={`flex flex-col overflow-hidden rounded-2xl border bg-white transition ${
+                className={`group flex flex-col overflow-hidden rounded-2xl border-2 bg-[#141e1b]/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/35 ${
                   isHighlighted
-                    ? "border-amber-400 ring-1 ring-amber-300"
-                    : "border-slate-200"
+                    ? "border-[#d98c3d] shadow-[0_0_24px_-8px_rgba(217,140,61,0.5)]"
+                    : "border-[#283a34] hover:border-[#3c554c]"
                 }`}
               >
-                <div className="relative h-40 bg-slate-100">
+                <div className="relative h-40 overflow-hidden bg-[#0f1715]">
                   <Image
                     src={scene.imagePath}
                     alt={`Scene ${scene.sceneNumber} - ${scene.title}`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover"
+                    className="object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-                  <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between text-white">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d1412] via-[#0d1412]/25 to-transparent" />
+                  <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between text-[#faf6ed]">
                     <div>
-                      <span className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold backdrop-blur-xs">
+                      <span className="rounded-md border border-[#d98c3d]/40 bg-[#0d1412]/80 px-2 py-0.5 text-[10px] font-semibold text-[#f3c485] backdrop-blur-xs">
                         Scene {scene.sceneNumber}
                       </span>
-                      <h3 className="mt-0.5 text-sm font-bold">
-                        {scene.title}
-                      </h3>
+                      <h3 className="mt-1 text-sm font-bold">{scene.title}</h3>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-medium text-slate-500">
+                    <p className="text-[11px] font-medium text-[#8ea399]">
                       {scene.location} • {scene.timeOfDay}
                     </p>
-                    <p className="text-xs font-semibold text-slate-800">
+                    <p className="text-xs font-semibold text-[#f3c485]">
                       {scene.summary}
                     </p>
-                    <p className="text-xs leading-relaxed text-slate-600">
+                    <p className="text-xs leading-relaxed text-[#c7d3cd]">
                       {scene.whatHappens}
                     </p>
                   </div>
 
                   {sceneCharacters.length > 0 && (
-                    <div className="space-y-1.5 border-t border-slate-100 pt-2.5">
-                      <p className="text-[11px] font-medium text-slate-500">
+                    <div className="space-y-1.5 border-t border-[#23332d] pt-2.5">
+                      <p className="text-[11px] font-medium text-[#8ea399]">
                         Karakter di scene ini (klik untuk isi suara):
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -529,10 +550,10 @@ export function DialogueCatalogClient({
                                   String(scene.sceneNumber)
                                 )
                               }
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
+                              className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
                                 active
-                                  ? "bg-slate-900 text-white"
-                                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                  ? "bg-[#d98c3d] font-semibold text-[#0d1412]"
+                                  : "border border-[#2e433c] bg-[#0f1715] text-[#d7dfd9] hover:border-[#d98c3d]/60 hover:text-[#f3c485]"
                               }`}
                             >
                               {charName}
@@ -555,27 +576,35 @@ export function DialogueCatalogClient({
       <section
         ref={dialogueSectionRef}
         id="daftar-dialog"
-        className="scroll-mt-6 space-y-4"
+        className="scroll-mt-20 space-y-4"
       >
         {!activeProfile ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-            <BookOpen className="mx-auto h-8 w-8 text-slate-400" />
-            <h2 className="mt-2 text-base font-semibold text-slate-900">
+          <div className="rounded-2xl border-2 border-dashed border-[#2d413a] bg-[#141e1b]/70 p-8 text-center backdrop-blur-xs">
+            <BookOpen className="mx-auto h-8 w-8 text-[#d98c3d]/80" />
+            <h2 className="mt-2.5 text-base font-bold text-[#faf6ed]">
               Pilih Karakter Terlebih Dahulu
             </h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+            <p className="mx-auto mt-1 max-w-md text-sm text-[#9cb0a6]">
               Klik salah satu foto karakter di bagian{" "}
-              <strong>Kenali Player &amp; Karakter Tokoh</strong> di atas (atau
-              klik karakter pada kartu scene) untuk memunculkan daftar
-              dialognya di sini.
+              <strong className="text-[#f3c485]">
+                Kenali Player &amp; Karakter Tokoh
+              </strong>{" "}
+              di atas (atau klik nama karakter pada kartu scene) untuk
+              memunculkan daftar dialognya di sini.
             </p>
           </div>
         ) : (
-          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div
+            key={activeProfile.name}
+            className="animate-dialogue-reveal space-y-5 rounded-2xl border-2 border-[#d98c3d]/50 bg-[#141e1b]/95 p-5 shadow-2xl shadow-black/50 backdrop-blur-md"
+          >
             {/* Header Karakter Terpilih */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#253630] pb-4">
               <div className="flex items-center gap-3.5">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                <div
+                  className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 bg-[#1a2622]"
+                  style={{ borderColor: activeProfile.accentColor }}
+                >
                   {activeProfile.imagePath ? (
                     <Image
                       src={activeProfile.imagePath}
@@ -585,7 +614,7 @@ export function DialogueCatalogClient({
                       className="object-cover object-top"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-slate-900 text-amber-300">
+                    <div className="flex h-full w-full items-center justify-center bg-[#0f1715] text-[#f3c485]">
                       <Mic className="h-6 w-6" />
                     </div>
                   )}
@@ -593,12 +622,12 @@ export function DialogueCatalogClient({
 
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="text-lg font-bold text-[#faf6ed]">
                       Dialog Karakter: {activeProfile.name}
                     </h2>
-                    <Badge variant="secondary">{activeProfile.roleLabel}</Badge>
+                    <Badge>{activeProfile.roleLabel}</Badge>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <p className="mt-0.5 text-xs text-[#b8c4be]">
                     {activeProfile.voiceProfile}
                   </p>
                 </div>
@@ -625,10 +654,10 @@ export function DialogueCatalogClient({
                 <button
                   type="button"
                   onClick={() => setSelectedScene("all")}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
                     selectedScene === "all"
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      ? "bg-[#d98c3d] font-semibold text-[#0d1412]"
+                      : "border border-[#2c4039] bg-[#0f1715] text-[#c7d3cd] hover:border-[#d98c3d]/60"
                   }`}
                 >
                   Semua Scene {activeProfile.name} (
@@ -644,10 +673,10 @@ export function DialogueCatalogClient({
                       onClick={() =>
                         setSelectedScene(String(scene.sceneNumber))
                       }
-                      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
                         active
-                          ? "bg-slate-900 text-white"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          ? "bg-[#d98c3d] font-semibold text-[#0d1412]"
+                          : "border border-[#2c4039] bg-[#0f1715] text-[#c7d3cd] hover:border-[#d98c3d]/60"
                       }`}
                     >
                       Scene {scene.sceneNumber}: {scene.title}
@@ -665,7 +694,7 @@ export function DialogueCatalogClient({
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-[#9cb0a6]">
                   Menampilkan {filteredDialogues.length} baris dialog
                 </span>
               </div>
@@ -673,12 +702,12 @@ export function DialogueCatalogClient({
 
             {/* Daftar Baris Dialog */}
             {filteredDialogues.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-[#2c4039] bg-[#0f1715]/80 p-6 text-center text-sm text-[#9cb0a6]">
                 Tidak ada dialog {activeProfile.name} yang cocok dengan filter
                 pencarian ini.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4 pt-1">
                 {filteredDialogues.map((dialogue) => (
                   <DialogueCard
                     key={dialogue.id}

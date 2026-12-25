@@ -67,7 +67,7 @@ export function TalentIdentityForm({
   return (
     <div className="space-y-3">
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-700">
+        <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
           Nama Panggilan / Nama Credits *
         </label>
         <Input
@@ -79,8 +79,8 @@ export function TalentIdentityForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-700">
-          Nama Lengkap * <span className="text-slate-400">(khusus arsip skripsi)</span>
+        <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+          Nama Lengkap * <span className="text-[#8ea399]">(khusus arsip skripsi)</span>
         </label>
         <Input
           required
@@ -91,8 +91,8 @@ export function TalentIdentityForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-700">
-          Kontak WhatsApp / Email * <span className="text-slate-400">(privat untuk Admin)</span>
+        <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+          Kontak WhatsApp / Email * <span className="text-[#8ea399]">(privat untuk Admin)</span>
         </label>
         <Input
           required
@@ -103,8 +103,8 @@ export function TalentIdentityForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-700">
-          Catatan Suara / Perangkat <span className="text-slate-400">(opsional)</span>
+        <label className="mb-1 block text-xs font-medium text-[#d7dfd9]">
+          Catatan Suara / Perangkat <span className="text-[#8ea399]">(opsional)</span>
         </label>
         <Input
           placeholder='Misal: "Suara anak laki-laki / HP Realme"'
@@ -113,13 +113,13 @@ export function TalentIdentityForm({
         />
       </div>
 
-      <label className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+      <label className="flex items-start gap-2.5 rounded-xl border border-[#2a3c35] bg-[#0f1715] p-3 text-xs leading-relaxed text-[#c7d3cd]">
         <input
           type="checkbox"
           required
           checked={values.consentAgreed}
           onChange={(e) => updateField("consentAgreed", e.target.checked)}
-          className="mt-0.5"
+          className="mt-0.5 accent-[#d98c3d]"
         />
         <span>{CONSENT_STATEMENT}</span>
       </label>

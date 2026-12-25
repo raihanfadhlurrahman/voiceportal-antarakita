@@ -14,10 +14,13 @@ export function Button({
   ...props
 }: ButtonProps) {
   const variants = {
-    default: "bg-slate-900 text-white hover:bg-slate-800",
-    outline: "border border-slate-200 bg-white text-slate-800 hover:bg-slate-100",
-    destructive: "bg-red-600 text-white hover:bg-red-700",
-    ghost: "text-slate-700 hover:bg-slate-100",
+    default:
+      "bg-[#d98c3d] text-[#0d1412] font-semibold shadow-sm shadow-[#d98c3d]/20 hover:bg-[#e59b4c] active:scale-[0.98]",
+    outline:
+      "border border-[#2e433c] bg-[#17231f] text-[#f3eedd] hover:border-[#d98c3d]/60 hover:bg-[#1f2f2a] active:scale-[0.98]",
+    destructive:
+      "bg-[#b83b3b] text-[#faf6ed] hover:bg-[#cc4747] active:scale-[0.98]",
+    ghost: "text-[#b8c4be] hover:bg-[#1b2824] hover:text-[#f3eedd]",
   };
   const sizes = {
     default: "h-9 px-4 py-2 text-sm",
@@ -27,7 +30,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         sizes[size],
         className

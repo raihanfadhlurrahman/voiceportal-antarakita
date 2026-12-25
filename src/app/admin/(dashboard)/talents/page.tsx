@@ -17,10 +17,10 @@ export default async function AdminTalentsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">
+        <h1 className="text-xl font-bold text-[#faf6ed]">
           Data Diri Talent &amp; Dokumentasi Skripsi
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-[#9cb0a6]">
           Daftar identitas talent privat beserta status persetujuan (Informed
           Consent) dan ekspor CSV.
         </p>

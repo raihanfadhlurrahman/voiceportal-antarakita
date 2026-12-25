@@ -17,10 +17,10 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">
+        <h1 className="text-xl font-bold text-[#faf6ed]">
           Dashboard Kurasi Audio
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-[#9cb0a6]">
           Putar rekaman, tandai terpilih, unduh file terstruktur, atau hapus
           rekaman.
         </p>

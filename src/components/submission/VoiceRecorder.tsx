@@ -82,9 +82,12 @@ export function VoiceRecorder({ onRecordingReady }: VoiceRecorderProps) {
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+    <div className="space-y-3 rounded-xl border border-[#2a3c35] bg-[#0f1715] p-4">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-700">
+        <span className="flex items-center gap-2 text-sm font-medium text-[#f3eedd]">
+          {isRecording && (
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
+          )}
           {isRecording
             ? `Merekam... (${elapsedSeconds} detik)`
             : previewUrl

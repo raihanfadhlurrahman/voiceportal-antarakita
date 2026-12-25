@@ -84,28 +84,28 @@ export function SubmissionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-5 shadow-lg">
-        <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      <div className="animate-dialogue-reveal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border-2 border-[#d98c3d]/50 bg-[#141e1b] p-5 text-[#f3eedd] shadow-2xl shadow-black/60">
+        <div className="flex items-start justify-between gap-2 border-b border-[#253630] pb-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-bold text-[#faf6ed]">
               Kirim Audio — {dialogue.characterName} (Scene {dialogue.sceneNumber})
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[#9cb0a6]">
               &ldquo;{dialogue.dialogueText}&rdquo;
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="cursor-pointer rounded-lg p-1 text-[#8ea399] transition hover:bg-[#1f2e29] hover:text-[#faf6ed]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#253630] bg-[#0f1715] p-1">
             <button
               type="button"
               onClick={() => {
@@ -113,8 +113,10 @@ export function SubmissionModal({
                 setAudioFile(null);
                 setDurationSeconds(null);
               }}
-              className={`rounded-md py-1.5 text-xs font-medium ${
-                tab === "upload" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+              className={`cursor-pointer rounded-lg py-1.5 text-xs font-medium transition ${
+                tab === "upload"
+                  ? "bg-[#d98c3d] font-semibold text-[#0d1412]"
+                  : "text-[#9cb0a6] hover:text-[#f3eedd]"
               }`}
             >
               Upload File
@@ -126,8 +128,10 @@ export function SubmissionModal({
                 setAudioFile(null);
                 setDurationSeconds(null);
               }}
-              className={`rounded-md py-1.5 text-xs font-medium ${
-                tab === "record" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+              className={`cursor-pointer rounded-lg py-1.5 text-xs font-medium transition ${
+                tab === "record"
+                  ? "bg-[#d98c3d] font-semibold text-[#0d1412]"
+                  : "text-[#9cb0a6] hover:text-[#f3eedd]"
               }`}
             >
               Rekam Langsung
@@ -154,7 +158,7 @@ export function SubmissionModal({
           <TalentIdentityForm values={identity} onChange={setIdentity} />
 
           {errorMessage && (
-            <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-600">
+            <p className="rounded-lg border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs text-red-300">
               {errorMessage}
             </p>
           )}

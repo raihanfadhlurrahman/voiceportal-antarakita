@@ -4,10 +4,16 @@ export interface CharacterProfile {
   name: CharacterName;
   roleLabel: string;
   isPlayer?: boolean;
+  accentColor: string;
   imagePath: string | null;
   shortBio: string;
   voiceProfile: string;
   toneBadge: string;
+}
+
+export function getCharacterAccentColor(characterName: string): string {
+  const found = CHARACTER_PROFILES.find((c) => c.name === characterName);
+  return found?.accentColor ?? "#D98C3D";
 }
 
 export interface SceneOverview {
@@ -42,6 +48,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
     name: "Dito",
     roleLabel: "Player / Tokoh Utama (Bystander)",
     isPlayer: true,
+    accentColor: "#3B729F",
     imagePath: "/images/characters/dito.jpg",
     shortBio:
       "Siswa kelas 5 SD yang berada di tengah situasi perundungan terhadap Raka. Punya banyak dialog pilihan serta monolog batin yang mencerminkan dilema moral.",
@@ -52,6 +59,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     name: "Raka",
     roleLabel: "Korban Perundungan",
+    accentColor: "#5E8E73",
     imagePath: "/images/characters/raka.jpg",
     shortBio:
       "Siswa pendiam dan kurang percaya diri yang menjadi sasaran ejekan Fajar. Meski tertekan, ia tetap berusaha menahan harga dirinya.",
@@ -62,6 +70,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     name: "Fajar",
     roleLabel: "Pelaku Utama Bullying",
+    accentColor: "#D97736",
     imagePath: "/images/characters/fajar.jpg",
     shortBio:
       "Siswa populer dan atletis di kelas yang sering melontarkan ejekan, ancaman pengucilan, dan lelucon meremehkan.",
@@ -72,6 +81,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     name: "Mawar",
     roleLabel: "Teman Fajar (Pengikut)",
+    accentColor: "#B86B77",
     imagePath: "/images/characters/mawar.jpg",
     shortBio:
       "Siswi teman satu geng Fajar yang sering tertawa geli menimpali ejekan terhadap Raka, baik di lapangan, grup chat, maupun kantin.",
@@ -82,6 +92,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     name: "Budi",
     roleLabel: "Teman Fajar (Pengikut)",
+    accentColor: "#8A7B6E",
     imagePath: "/images/characters/budi.jpg",
     shortBio:
       "Kiper tim Fajar dan teman dekatnya. Suka ikut tertawa terbahak-bahak dan mengompori suasana saat Fajar mengejek Raka.",
@@ -92,6 +103,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     name: "Bu Rina",
     roleLabel: "Guru Wali Kelas V-A",
+    accentColor: "#993D3D",
     imagePath: "/images/characters/bu-rina.jpg",
     shortBio:
       "Guru kelas yang perhatian, keibuan, dan berwibawa. Menegur siswa yang pilih-pilih teman serta memediasi suasana kelas agar kembali aman.",
@@ -102,6 +114,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     name: "Narator",
     roleLabel: "Pembawa Cerita & Transisi",
+    accentColor: "#D98C3D",
     imagePath: null,
     shortBio:
       "Suara pencerita yang mengantar suasana pembuka, transisi antar adegan, dan menggambarkan dampak pilihan pemain di Scene 1–8.",

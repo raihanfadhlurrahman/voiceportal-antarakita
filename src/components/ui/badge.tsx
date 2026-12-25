@@ -11,10 +11,10 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variants = {
-    default: "bg-slate-900 text-white",
-    secondary: "bg-slate-100 text-slate-700",
-    success: "bg-emerald-100 text-emerald-800",
-    warning: "bg-amber-100 text-amber-800",
+    default: "bg-[#d98c3d]/20 text-[#f3c485] border border-[#d98c3d]/40",
+    secondary: "bg-[#1e2d28] text-[#c7d3cd] border border-[#2e433c]",
+    success: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35",
+    warning: "bg-amber-500/15 text-amber-300 border border-amber-500/35",
   };
 
   return (

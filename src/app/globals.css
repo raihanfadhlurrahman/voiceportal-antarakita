@@ -1,11 +1,91 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
+  color-scheme: dark;
+  --background: #0d1412;
+  --foreground: #f3eedd;
+  --surface: #141e1b;
+  --surface-elevated: #1b2824;
+  --border-subtle: #283a34;
+  --accent-amber: #d98c3d;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 body {
   background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 85% 8%, rgba(217, 140, 61, 0.14), transparent 38%),
+    radial-gradient(circle at 12% 28%, rgba(59, 114, 159, 0.12), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(94, 142, 115, 0.08), transparent 45%);
+  background-attachment: fixed;
   color: var(--foreground);
+}
+
+audio {
+  color-scheme: dark;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dialogueReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bounceArrow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes floatMote {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-18px) translateX(8px);
+    opacity: 0.65;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dialogue-reveal {
+  animation: dialogueReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bounce-arrow {
+  animation: bounceArrow 0.85s ease-in-out infinite;
+}
+
+.animate-float-mote {
+  animation: floatMote 6s ease-in-out infinite;
 }

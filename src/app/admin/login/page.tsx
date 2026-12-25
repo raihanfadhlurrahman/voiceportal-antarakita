@@ -11,12 +11,12 @@ export default async function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h1 className="text-lg font-semibold text-slate-900">
+    <div className="flex min-h-screen items-center justify-center bg-[#0d1412] px-4">
+      <div className="animate-dialogue-reveal w-full max-w-sm rounded-2xl border-2 border-[#d98c3d]/45 bg-[#141e1b]/95 p-6 text-[#f3eedd] shadow-2xl shadow-black/50 backdrop-blur-md">
+        <h1 className="text-lg font-bold text-[#faf6ed]">
           Login Admin Portal VO
         </h1>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-[#9cb0a6]">
           Masuk untuk melakukan kurasi audio dan mengelola data talent skripsi.
         </p>
         <div className="mt-5">

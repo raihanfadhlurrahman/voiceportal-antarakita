@@ -15,25 +15,28 @@ export default async function AdminDashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <div className="min-h-screen bg-[#0d1412] text-[#f3eedd]">
+      <header className="sticky top-0 z-40 border-b border-[#253630] bg-[#0d1412]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-6">
-            <Link href="/admin" className="font-semibold text-slate-900">
+            <Link href="/admin" className="font-bold text-[#faf6ed]">
               Admin — Antara Kita VO
             </Link>
-            <nav className="flex items-center gap-4 text-sm text-slate-600">
-              <Link href="/admin" className="hover:text-slate-900">
+            <nav className="flex items-center gap-4 text-sm text-[#9cb0a6]">
+              <Link href="/admin" className="transition hover:text-[#f3c485]">
                 Kurasi Audio
               </Link>
-              <Link href="/admin/talents" className="hover:text-slate-900">
+              <Link
+                href="/admin/talents"
+                className="transition hover:text-[#f3c485]"
+              >
                 Data Talent &amp; CSV
               </Link>
             </nav>
           </div>
           <Link
             href="/"
-            className="text-xs font-medium text-slate-600 hover:text-slate-900"
+            className="rounded-xl border border-[#2c4039] bg-[#141e1b] px-3 py-1.5 text-xs font-medium text-[#d8e2dc] transition hover:border-[#d98c3d]/60 hover:text-[#f3c485]"
           >
             Lihat Portal Publik
           </Link>
