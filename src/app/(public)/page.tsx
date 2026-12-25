@@ -49,20 +49,6 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <h1 className="text-base font-semibold text-slate-900">
-          Panduan Singkat Rekaman
-        </h1>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
-          <li>Cari tempat yang tenang agar minim suara latar (noise).</li>
-          <li>Jaga jarak mic yang konsisten di setiap rekaman.</li>
-          <li>
-            Anda dapat mengunggah file audio (`.mp3`, `.wav`, `.m4a`, `.ogg`,
-            `.webm`, maks 15 MB) atau merekam langsung dari browser.
-          </li>
-        </ul>
-      </section>
-
       {statusNotice && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
           {statusNotice}
