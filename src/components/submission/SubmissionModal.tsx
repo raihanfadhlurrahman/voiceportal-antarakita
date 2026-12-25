@@ -1,0 +1,174 @@
+"use client";
+
+import { useState } from "react";
+import { upload } from "@vercel/blob/client";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AudioFileUploader } from "@/components/submission/AudioFileUploader";
+import { VoiceRecorder } from "@/components/submission/VoiceRecorder";
+import {
+  TalentIdentityForm,
+  type TalentIdentityValues,
+} from "@/components/submission/TalentIdentityForm";
+import type { PublicDialogueWithSubmissions } from "@/types";
+
+interface SubmissionModalProps {
+  dialogue: PublicDialogueWithSubmissions;
+  onClose: () => void;
+  onSuccess?: () => void;
+}
+
+export function SubmissionModal({
+  dialogue,
+  onClose,
+  onSuccess,
+}: SubmissionModalProps) {
+  const [tab, setTab] = useState<"upload" | "record">("upload");
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [durationSeconds, setDurationSeconds] = useState<number | null>(null);
+  const [identity, setIdentity] = useState<TalentIdentityValues>({
+    displayName: "",
+    fullName: "",
+    contact: "",
+    voiceNotes: "",
+    consentAgreed: false,
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!audioFile) {
+      setErrorMessage("Silakan pilih file audio atau rekam suara terlebih dahulu.");
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      const blob = await upload(audioFile.name, audioFile, {
+        access: "public",
+        handleUploadUrl: "/api/blob/upload",
+      });
+
+      const response = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dialogueId: dialogue.id,
+          displayName: identity.displayName,
+          fullName: identity.fullName,
+          contact: identity.contact,
+          voiceNotes: identity.voiceNotes,
+          consentAgreed: identity.consentAgreed,
+          audioUrl: blob.url,
+          fileSizeBytes: audioFile.size,
+          mimeType: audioFile.type || "audio/webm",
+          durationSeconds,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = (await response.json()) as { error?: string };
+        throw new Error(data.error ?? "Gagal mengirim rekaman.");
+      }
+
+      onSuccess?.();
+      onClose();
+    } catch (err) {
+      setErrorMessage((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-5 shadow-lg">
+        <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Kirim Audio — {dialogue.characterName} (Scene {dialogue.sceneNumber})
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              &ldquo;{dialogue.dialogueText}&rdquo;
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setTab("upload");
+                setAudioFile(null);
+                setDurationSeconds(null);
+              }}
+              className={`rounded-md py-1.5 text-xs font-medium ${
+                tab === "upload" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+              }`}
+            >
+              Upload File
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab("record");
+                setAudioFile(null);
+                setDurationSeconds(null);
+              }}
+              className={`rounded-md py-1.5 text-xs font-medium ${
+                tab === "record" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"
+              }`}
+            >
+              Rekam Langsung
+            </button>
+          </div>
+
+          {tab === "upload" ? (
+            <AudioFileUploader
+              selectedFile={audioFile}
+              onFileSelected={(file) => {
+                setAudioFile(file);
+                setDurationSeconds(null);
+              }}
+            />
+          ) : (
+            <VoiceRecorder
+              onRecordingReady={(file, duration) => {
+                setAudioFile(file);
+                setDurationSeconds(duration);
+              }}
+            />
+          )}
+
+          <TalentIdentityForm values={identity} onChange={setIdentity} />
+
+          {errorMessage && (
+            <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-600">
+              {errorMessage}
+            </p>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "Mengirim..." : "Kirim Rekaman"}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
