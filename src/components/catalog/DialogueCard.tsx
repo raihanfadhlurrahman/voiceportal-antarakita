@@ -24,16 +24,22 @@ export function DialogueCard({
   const accentColor = getCharacterAccentColor(dialogue.characterName);
 
   return (
-    <div className="group relative mt-3 rounded-2xl border-2 border-[#2a3c35] bg-[#141e1b]/95 p-4 pt-5 text-[#f3eedd] shadow-lg shadow-black/30 transition-all duration-300 hover:border-[#d98c3d]/60">
+    <div className="game-card-frame bg-notebook-grid group relative mt-4 rounded-2xl border-2 border-[#2c4038] bg-[#131d1a]/95 p-4 pt-5 text-[#f3eedd] transition-all duration-300 hover:border-[#d98c3d]/65">
+      {/* Sudut dekoratif tipis ala kartu buku catatan game */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-3 h-2.5 w-2.5 rounded-tr-sm border-r-2 border-t-2 border-[#d98c3d]/35"
+      />
+
       {/* Name Tag Box mengambang ala Visual Novel Antara Kita */}
       <span
-        className="absolute -top-3 left-4 inline-flex items-center rounded-lg px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-white shadow-md"
+        className="absolute -top-3.5 left-4 inline-flex items-center rounded-lg border border-white/15 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_4px_12px_rgba(0,0,0,0.45)]"
         style={{ backgroundColor: accentColor }}
       >
         {dialogue.characterName}
       </span>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pr-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Scene {dialogue.sceneNumber}</Badge>
           <span className="text-xs text-[#9cb0a6]">
@@ -62,7 +68,7 @@ export function DialogueCard({
         </p>
       )}
 
-      <div className="relative mt-2.5 rounded-xl border border-[#253630] bg-[#0f1715]/90 px-4 py-3 pr-9">
+      <div className="relative mt-2.5 rounded-xl border border-[#283b34] bg-[#0b1210]/90 px-4 py-3 pr-9 shadow-inner">
         <p className="text-sm leading-relaxed text-[#faf6ed]">
           &ldquo;{dialogue.dialogueText}&rdquo;
         </p>

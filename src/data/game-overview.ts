@@ -2,6 +2,7 @@ import type { CharacterName } from "@/types";
 
 export interface CharacterProfile {
   name: CharacterName;
+  slug: string;
   roleLabel: string;
   isPlayer?: boolean;
   accentColor: string;
@@ -14,6 +15,15 @@ export interface CharacterProfile {
 export function getCharacterAccentColor(characterName: string): string {
   const found = CHARACTER_PROFILES.find((c) => c.name === characterName);
   return found?.accentColor ?? "#D98C3D";
+}
+
+export function getCharacterBySlug(slug: string): CharacterProfile | undefined {
+  return CHARACTER_PROFILES.find((c) => c.slug === slug);
+}
+
+export function getCharacterSlug(characterName: string): string {
+  const found = CHARACTER_PROFILES.find((c) => c.name === characterName);
+  return found?.slug ?? characterName.toLowerCase().replace(/\s+/g, "-");
 }
 
 export interface SceneOverview {
@@ -46,6 +56,7 @@ export const GAME_INFO = {
 export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     name: "Dito",
+    slug: "dito",
     roleLabel: "Player / Tokoh Utama (Bystander)",
     isPlayer: true,
     accentColor: "#3B729F",
@@ -58,6 +69,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   },
   {
     name: "Raka",
+    slug: "raka",
     roleLabel: "Korban Perundungan",
     accentColor: "#5E8E73",
     imagePath: "/images/characters/raka.jpg",
@@ -69,6 +81,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   },
   {
     name: "Fajar",
+    slug: "fajar",
     roleLabel: "Pelaku Utama Bullying",
     accentColor: "#D97736",
     imagePath: "/images/characters/fajar.jpg",
@@ -80,6 +93,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   },
   {
     name: "Mawar",
+    slug: "mawar",
     roleLabel: "Teman Fajar (Pengikut)",
     accentColor: "#B86B77",
     imagePath: "/images/characters/mawar.jpg",
@@ -91,6 +105,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   },
   {
     name: "Budi",
+    slug: "budi",
     roleLabel: "Teman Fajar (Pengikut)",
     accentColor: "#8A7B6E",
     imagePath: "/images/characters/budi.jpg",
@@ -102,6 +117,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   },
   {
     name: "Bu Rina",
+    slug: "bu-rina",
     roleLabel: "Guru Wali Kelas V-A",
     accentColor: "#993D3D",
     imagePath: "/images/characters/bu-rina.jpg",
@@ -113,6 +129,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   },
   {
     name: "Narator",
+    slug: "narator",
     roleLabel: "Pembawa Cerita & Transisi",
     accentColor: "#D98C3D",
     imagePath: null,
